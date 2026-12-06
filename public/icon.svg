@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="55%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+    <linearGradient id="topHalf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+  </defs>
+  <!-- App Icon Rounded Background -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bgGrad)" />
+  <!-- Radar Rings -->
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="10" />
+  <circle cx="256" cy="256" r="142" fill="#ffffff" />
+  <!-- Stylized Monster Ball / Judge Radar Core -->
+  <path d="M 114 256 A 142 142 0 0 1 398 256 Z" fill="url(#topHalf)" />
+  <rect x="114" y="242" width="284" height="28" fill="#1e293b" />
+  <circle cx="256" cy="256" r="48" fill="#1e293b" />
+  <circle cx="256" cy="256" r="30" fill="#ffffff" />
+  <!-- Gold Star Stamp Accent at Top-Right -->
+  <circle cx="382" cy="132" r="52" fill="#f59e0b" stroke="#ffffff" stroke-width="10" />
+  <polygon points="382,98 391,119 414,121 397,136 402,158 382,146 362,158 367,136 350,121 373,119" fill="#ffffff" />
+</svg>

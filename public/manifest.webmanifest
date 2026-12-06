@@ -1,0 +1,32 @@
+{
+  "name": "포고 판독기 — 레이드·배틀·다이맥스 한눈 판독",
+  "short_name": "포고 판독기",
+  "description": "잡은 포켓몬이 레이드용인지, 배틀용인지, 다이맥스 주력인지 한눈에 확인하는 포켓몬GO 도우미",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
