@@ -238,7 +238,8 @@ export function matchPokemonFromOcrCandidates(candidates: string[]): PokemonSpec
 }
 
 export function getPokemonSpriteUrl(species: PokemonSpecies): string {
-  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${species.dex}.png`;
+  const imgId = species.spriteId ?? species.dex;
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${imgId}.png`;
 }
 
 export const TYPE_STYLE_MAP: Record<

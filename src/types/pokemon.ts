@@ -42,6 +42,7 @@ export interface PvpMoveset {
 export interface PokemonSpecies {
   id: string;          // 고유 키 (예: "149", "149-shadow", "445", "194-paldea")
   dex: number;         // 전국도감 번호
+  spriteId?: number;   // 리전폼·합체폼·오리진폼 등 폼별 고유 일러스트 ID (예: 10155, 10156)
   nameKo: string;      // 한글 이름 (예: "망나뇽", "팔데아 우파")
   nameEn: string;      // 영문 이름 (예: "Dragonite", "Paldean Wooper")
   formLabel?: string;  // 폼 라벨 (예: "알로라", "가라르", "히스이", "팔데아", "오리진폼", "영물폼")

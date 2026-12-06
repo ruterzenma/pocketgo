@@ -41,7 +41,7 @@ export const PokemonAvatar: React.FC<PokemonAvatarProps> = ({
     >
       {!imgError ? (
         <img
-          key={species.dex}
+          key={species.id}
           src={getPokemonSpriteUrl(species)}
           alt={species.nameKo}
           loading="lazy"

@@ -1,11 +1,11 @@
 import { POKEMON_LIST } from '../data';
 
 export type PogoEventCategory =
-  | 'community' // 🌟 커뮤니티 데이
+  | 'community' // 🌟 커뮤니티 데이 · 고 투어 · 고 페스트 대형 축제
   | 'dynamax'   // 🌀 다이맥스 · 맥스 월요일 · 맥스배틀
   | 'raid'      // ⚔️ 전설·메가 레이드 · 레이드 아워
-  | 'spotlight' // 🔦 스포트라이트 아워
-  | 'special'   // 🎉 스페셜 이벤트
+  | 'spotlight' // 🔦 목요 스포트라이트 아워
+  | 'special'   // 🎉 시즌 · 스페셜 이벤트
   | 'custom';   // 📌 내 약속 · 메모
 
 export interface PogoCalendarEvent {
@@ -27,7 +27,7 @@ export const EVENT_CATEGORY_META: Record<
   { label: string; badgeCls: string; pillCls: string; dotCls: string }
 > = {
   community: {
-    label: '🌟 커뮤니티데이',
+    label: '🌟 커뮤데이·투어',
     badgeCls: 'bg-amber-500 text-white',
     pillCls: 'bg-amber-100 text-amber-900 border-amber-300',
     dotCls: 'bg-amber-500',
@@ -45,7 +45,7 @@ export const EVENT_CATEGORY_META: Record<
     dotCls: 'bg-indigo-600',
   },
   spotlight: {
-    label: '🔦 스포트라이트',
+    label: '🔦 목요 스포트라이트',
     badgeCls: 'bg-teal-600 text-white',
     pillCls: 'bg-teal-100 text-teal-900 border-teal-300',
     dotCls: 'bg-teal-500',
@@ -64,8 +64,9 @@ export const EVENT_CATEGORY_META: Record<
   },
 };
 
-// 100% 한국판 기준 핵심 공식 일정 데이터
+// 100% 한국판 기준 공식 일정 (2026년 12월 전체 + 2027년 1~2월 알로라 투어 시즌 포함)
 export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
+  // === 2026년 12월 ===
   {
     id: 'ko-2026-12-02-raid',
     title: '전설 레이드 아워: 레지드래고',
@@ -75,6 +76,17 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
     timeLabel: '18:00 ~ 19:00',
     summary: '전국 체육관에서 5성 전설 레지드래고 레이드가 1시간 동안 일제히 열립니다.',
     featuredPokemonIds: ['regidrago'],
+  },
+  {
+    id: 'ko-2026-12-03-spot-wimpod',
+    title: '스포트라이트 아워: 꼬시레 (박사행 사탕 2배)',
+    category: 'spotlight',
+    startDate: '2026-12-03',
+    endDate: '2026-12-03',
+    timeLabel: '목요일 18:00 ~ 19:00',
+    summary: '꼬시레 야생 대량발생 및 박사님께 포켓몬을 보낼 때 사탕 2배 보너스!',
+    kidTip: '400사탕 진화 포켓몬인 갑주무사를 만들 수 있게 파인열매로 꼬시레를 많이 잡아두세요!',
+    featuredPokemonIds: ['wimpod', 'golisopod'],
   },
   {
     id: 'ko-2026-12-05-shadow-dialga-1',
@@ -118,6 +130,17 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
     summary: '수요일 저녁 6시 5성 전설 레이드 아워 및 고스트 1티어 메가팬텀 레이드가 진행됩니다.',
     kidTip: '메가팬텀은 고스트 레이드 최강 메가진화 포켓몬이니 메가 에너지를 꼭 모아두세요!',
     featuredPokemonIds: ['gengar'],
+  },
+  {
+    id: 'ko-2026-12-10-spot-starly',
+    title: '스포트라이트 아워: 찌르꼬 (포획 모래 2배!)',
+    category: 'spotlight',
+    startDate: '2026-12-10',
+    endDate: '2026-12-10',
+    timeLabel: '목요일 18:00 ~ 19:00',
+    summary: '찌르꼬 야생 대량발생 및 포켓몬 포획 시 별의모래 2배 보너스!',
+    kidTip: '별의조각을 켜고 잡으면 별의모래를 엄청나게 모을 수 있는 황금 시간이에요!',
+    featuredPokemonIds: ['starly', 'staraptor'],
   },
   {
     id: 'ko-2026-12-11-minior',
@@ -165,6 +188,16 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
     featuredPokemonIds: ['ho_oh', 'rhyperior', 'tyranitar'],
   },
   {
+    id: 'ko-2026-12-17-spot-bergmite',
+    title: '스포트라이트 아워: 꽁어름 (진화 경험치 2배)',
+    category: 'spotlight',
+    startDate: '2026-12-17',
+    endDate: '2026-12-17',
+    timeLabel: '목요일 18:00 ~ 19:00',
+    summary: '꽁어름 야생 대량발생 및 포켓몬 진화 시 경험치(XP) 2배 보너스!',
+    featuredPokemonIds: ['bergmite', 'avalugg'],
+  },
+  {
     id: 'ko-2026-12-19-raidday',
     title: '스페셜 레이드 데이 & 주말 그림자 디아루가',
     category: 'raid',
@@ -207,6 +240,17 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
     featuredPokemonIds: ['lugia'],
   },
   {
+    id: 'ko-2026-12-24-spot-delibird',
+    title: '스포트라이트 아워: 딜리버드 (포획 경험치 2배)',
+    category: 'spotlight',
+    startDate: '2026-12-24',
+    endDate: '2026-12-24',
+    timeLabel: '목요일 18:00 ~ 19:00',
+    summary: '크리스마스 이브 딜리버드 대량발생! 딜리버드는 기본 별의모래를 마리당 500씩 주는 보물 포켓몬이에요!',
+    kidTip: '딜리버드는 잡기만 해도 별의모래를 일반 포켓몬의 5배(500)씩 줘요! 무조건 많이 잡으세요!',
+    featuredPokemonIds: ['delibird'],
+  },
+  {
     id: 'ko-2026-12-26-hatchday',
     title: '🥚 스페셜 알 부화 데이',
     category: 'special',
@@ -237,10 +281,108 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
     kidTip: '영물폼 랜드로스는 얼음 2.56배 이중 약점! 맘모꾸리만 있어도 아주 쉽게 잡을 수 있는 필수 전설이에요!',
     featuredPokemonIds: ['landorus_therian', 'mamoswine'],
   },
+  {
+    id: 'ko-2026-12-31-spot-plusle-minun',
+    title: '스포트라이트 아워: 플러시 & 마이농 (포획 사탕 2배)',
+    category: 'spotlight',
+    startDate: '2026-12-31',
+    endDate: '2026-12-31',
+    timeLabel: '목요일 18:00 ~ 19:00',
+    summary: '연말 마지막 날 플러시와 마이농이 함께 대량발생하며 포획 사탕 2배 보너스가 적용됩니다.',
+    featuredPokemonIds: ['plusle', 'minun'],
+  },
+
+  // === 2027년 1월 공식 발표 일정 ===
+  {
+    id: 'ko-2027-01-02-commday-classic',
+    title: '🌟 1월 복각 커뮤니티 데이 (클래식)',
+    category: 'community',
+    startDate: '2027-01-02',
+    endDate: '2027-01-02',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '인기 포켓몬이 다시 돌아오는 새해 첫 복각 커뮤니티 데이입니다.',
+  },
+  {
+    id: 'ko-2027-01-09-megaraidday',
+    title: '슈퍼 메가 레이드 데이',
+    category: 'raid',
+    startDate: '2027-01-09',
+    endDate: '2027-01-09',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '무료 레이드패스 추가 지급 및 강력한 메가진화 보스가 집중 등장하는 레이드 데이입니다.',
+  },
+  {
+    id: 'ko-2027-01-16-commday',
+    title: '🌟 1월 커뮤니티 데이',
+    category: 'community',
+    startDate: '2027-01-16',
+    endDate: '2027-01-16',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '1월의 주인공 포켓몬 대량발생 및 진화 시 특별 레거시 기술 습득 이벤트입니다.',
+  },
+  {
+    id: 'ko-2027-01-23-maxbattleday',
+    title: '스페셜 맥스배틀 데이',
+    category: 'dynamax',
+    startDate: '2027-01-23',
+    endDate: '2027-01-23',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '파워스팟 맥스 입자 수집 한도 증가 및 거다이맥스·전설 맥스배틀 보스 집중 등장 이벤트입니다!',
+  },
+  {
+    id: 'ko-2027-01-30-megaraidday2',
+    title: '슈퍼 메가 레이드 데이',
+    category: 'raid',
+    startDate: '2027-01-30',
+    endDate: '2027-01-30',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '무료 레이드패스 추가 지급 및 메가진화 에너지 대량 수급 찬스!',
+  },
+
+  // === 2027년 2월 (포켓몬GO 투어: 알로라지방 시즌!) ===
+  {
+    id: 'ko-2027-02-06-commday',
+    title: '🌟 2월 커뮤니티 데이',
+    category: 'community',
+    startDate: '2027-02-06',
+    endDate: '2027-02-06',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '2월 주인공 포켓몬 대량발생 및 색이 다른 포켓몬 등장 확률 대폭 상승!',
+  },
+  {
+    id: 'ko-2027-02-13-raidday',
+    title: '스페셜 레이드 데이',
+    category: 'raid',
+    startDate: '2027-02-13',
+    endDate: '2027-02-13',
+    timeLabel: '토요일 14:00 ~ 17:00',
+    summary: '알로라 투어를 앞두고 진행되는 특별 레이드 데이 이벤트입니다.',
+  },
+  {
+    id: 'ko-2027-02-19-gotour-live',
+    title: '🌴 포켓몬GO 투어: 알로라지방 (가오슝·LA 현장)',
+    category: 'special',
+    startDate: '2027-02-19',
+    endDate: '2027-02-21',
+    timeLabel: '금~일 현장 사전 개최',
+    summary: '대만 가오슝 및 미국 LA에서 오프라인 현장 투어가 먼저 열리며, 다음 주말 전 세계 글로벌 투어가 시작됩니다!',
+  },
+  {
+    id: 'ko-2027-02-27-gotour-alola-global',
+    title: '🌴 포켓몬GO 투어: 알로라지방 (글로벌 대축제!)',
+    category: 'community',
+    startDate: '2027-02-27',
+    endDate: '2027-02-28',
+    timeLabel: '토·일 양일 10:00 ~ 18:00 (전 세계 무료 참여)',
+    summary:
+      '연중 최대 글로벌 축제 중 하나인 알로라 투어! 인공포켓몬 타입:널 & 실버디 최초 등장, 알로라 전설·수호신 레이드 총출동, 색이 다른 큐아링(10km 알) 및 베베놈 최초 해금!',
+    kidTip:
+      '놓치면 안 되는 상반기 최고 축제예요! 레이드패스와 하이퍼볼·파인열매를 미리 넉넉히 모아두세요!',
+    featuredPokemonIds: ['type_null', 'tapu_koko', 'tapu_lele', 'tapu_bulu', 'tapu_fini', 'necrozma_dusk_mane', 'necrozma_dawn_wings'],
+  },
 ];
 
-// Clean out legacy English v1 cache and use Korean-translated v2 cache
-const LIVE_KO_CACHE_KEY = 'pogo_judge_live_ko_events_v2';
+const LIVE_KO_CACHE_KEY = 'pogo_judge_live_ko_events_v3';
 const CUSTOM_EVENTS_KEY = 'pogo_judge_custom_events_v1';
 
 // Build English -> Korean Pokemon Name Lookup from our 1,133 species DB
@@ -252,28 +394,42 @@ const EN_TO_KO_SPECIES = (() => {
       entries.push({ enLower: cleanEn.toLowerCase(), ko: sp.nameKo, id: sp.id });
     }
   }
-  // Longer names first so "Mr. Mime" / "Tapu Koko" match before shorter substrings
   entries.sort((a, b) => b.enLower.length - a.enLower.length);
   return entries;
 })();
 
-function findKoreanSpeciesInEnglishTitle(rawTitle: string): { ko: string; id: string } | undefined {
+function findAllKoreanSpeciesInEnglishTitle(rawTitle: string): { ko: string; id: string }[] {
   const lower = rawTitle.toLowerCase();
+  const found: { ko: string; id: string; pos: number }[] = [];
+  const usedIds = new Set<string>();
+
   for (const item of EN_TO_KO_SPECIES) {
     const escaped = item.enLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const reg = new RegExp(`\\b${escaped}\\b`, 'i');
-    if (reg.test(lower)) {
-      return { ko: item.ko, id: item.id };
+    const m = reg.exec(lower);
+    if (m && !usedIds.has(item.id)) {
+      usedIds.add(item.id);
+      found.push({ ko: item.ko, id: item.id, pos: m.index });
     }
   }
-  return undefined;
+
+  found.sort((a, b) => a.pos - b.pos);
+  return found.slice(0, 3).map(({ ko, id }) => ({ ko, id }));
 }
 
-/**
- * Converts a live English ScrapedDuck event into 100% natural Korean!
- * Returns null for season-long background banners, GBL league rotations, or untranslatable English titles
- * so ZERO raw English strings clutter the Korean calendar.
- */
+function translateRegionInTour(rawName: string): string {
+  if (/alola/i.test(rawName)) return '알로라지방';
+  if (/kalos/i.test(rawName)) return '칼로스지방';
+  if (/unova/i.test(rawName)) return '하나지방';
+  if (/sinnoh/i.test(rawName)) return '신오지방';
+  if (/hoenn/i.test(rawName)) return '호연지방';
+  if (/johto/i.test(rawName)) return '성도지방';
+  if (/kanto/i.test(rawName)) return '관동지방';
+  if (/galar/i.test(rawName)) return '가라르지방';
+  if (/paldea/i.test(rawName)) return '팔데아지방';
+  return '';
+}
+
 function translateScrapedEventToKorean(item: {
   eventID?: string;
   name?: string;
@@ -289,20 +445,20 @@ function translateScrapedEventToKorean(item: {
     return null;
   }
 
-  // Skip long multi-week season banners & GBL rotation spam that clutter every day cell
   const daySpan =
     (new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 3600 * 24);
   const rawType = (item.eventType || '').toLowerCase();
-  if (daySpan > 10 || rawType.includes('season') || rawType.includes('go-battle-league')) {
+  const rawName = item.name.trim();
+
+  const isMajorFestival = /go\s*tour|go\s*fest|wild\s*area/i.test(rawName);
+  if (!isMajorFestival && (daySpan > 10 || rawType.includes('season') || rawType.includes('go-battle-league'))) {
+    return null;
+  }
+  if (/unannounced/i.test(rawName)) {
     return null;
   }
 
-  const rawName = item.name.trim();
-  if (/unannounced/i.test(rawName)) {
-    return null; // Already covered by our Korean standing weekly routines!
-  }
-
-  const matchedPoke = findKoreanSpeciesInEnglishTitle(rawName);
+  const matchedList = findAllKoreanSpeciesInEnglishTitle(rawName);
   const isAlolan = /alolan/i.test(rawName);
   const isGalarian = /galarian/i.test(rawName);
   const isHisuian = /hisuian/i.test(rawName);
@@ -316,68 +472,91 @@ function translateScrapedEventToKorean(item: {
     : isPaldean
     ? '팔데아 '
     : '';
-  const pokeKo = matchedPoke ? `${regionPrefix}${matchedPoke.ko}` : '';
+  const pokeKoJoined =
+    matchedList.length > 0
+      ? matchedList.map((m, idx) => (idx === 0 ? `${regionPrefix}${m.ko}` : m.ko)).join(' & ')
+      : '';
 
   let koTitle = '';
   let koSummary = '';
   let category: PogoEventCategory = 'special';
 
-  if (/community day classic/i.test(rawName) && pokeKo) {
+  if (/go\s*tour/i.test(rawName)) {
+    const regKo = translateRegionInTour(rawName);
+    const isGlobal = /global/i.test(rawName);
+    category = isGlobal ? 'community' : 'special';
+    koTitle = `🌴 포켓몬GO 투어${regKo ? `: ${regKo}` : ''}${isGlobal ? ' (글로벌)' : ''}`;
+    koSummary = isGlobal
+      ? `${regKo || '신규 지방'} 포켓몬 대거 등장 및 전설 레이드·색이 다른 포켓몬 대축제!`
+      : `포켓몬GO 투어 ${regKo} 현장 이벤트입니다.`;
+  } else if (/go\s*fest/i.test(rawName)) {
+    const isGlobal = /global/i.test(rawName);
+    category = isGlobal ? 'community' : 'special';
+    koTitle = `🎊 포켓몬GO 페스트${isGlobal ? ' (글로벌)' : ''}`;
+    koSummary = '일 년 중 가장 큰 포켓몬GO 글로벌 여름 대축제입니다!';
+  } else if (/wild\s*area/i.test(rawName)) {
     category = 'community';
-    koTitle = `🌟 복각 커뮤니티 데이: ${pokeKo}`;
-    koSummary = `${pokeKo} 야생 대량발생 및 진화 시 레거시 특별 기술 습득 찬스!`;
+    koTitle = '⚡ 포켓몬GO 와일드 에리어';
+    koSummary = '강력한 고레벨 포켓몬과 특별 레이드가 펼쳐지는 대형 이벤트입니다!';
+  } else if (/community day classic/i.test(rawName)) {
+    category = 'community';
+    koTitle = pokeKoJoined ? `🌟 복각 커뮤니티 데이: ${pokeKoJoined}` : '🌟 복각 커뮤니티 데이 (클래식)';
+    koSummary = `${pokeKoJoined || '인기 포켓몬'} 야생 대량발생 및 진화 시 레거시 특별 기술 습득 찬스!`;
   } else if (/community day/i.test(rawName)) {
     category = 'community';
-    koTitle = pokeKo ? `🌟 커뮤니티 데이: ${pokeKo}` : '🌟 포켓몬GO 커뮤니티 데이';
-    koSummary = pokeKo
-      ? `${pokeKo} 대량발생 및 색이 다른 포켓몬 등장 확률 상승 이벤트입니다.`
+    koTitle = pokeKoJoined ? `🌟 커뮤니티 데이: ${pokeKoJoined}` : '🌟 포켓몬GO 커뮤니티 데이';
+    koSummary = pokeKoJoined
+      ? `${pokeKoJoined} 대량발생 및 색이 다른 포켓몬 등장 확률 상승 이벤트입니다.`
       : '이달의 커뮤니티 데이 대량발생 이벤트입니다.';
-  } else if (/spotlight hour/i.test(rawName) && pokeKo) {
+  } else if (/spotlight hour/i.test(rawName) && pokeKoJoined) {
     category = 'spotlight';
-    koTitle = `스포트라이트 아워: ${pokeKo}`;
-    koSummary = `화요일 저녁 6시~7시 ${pokeKo} 대량발생 및 스페셜 보너스 2배!`;
-  } else if (/max monday/i.test(rawName) && pokeKo) {
+    koTitle = `스포트라이트 아워: ${pokeKoJoined}`;
+    koSummary = `목요일 저녁 6시~7시 ${pokeKoJoined} 대량발생 및 스페셜 보너스 2배!`;
+  } else if (/max monday/i.test(rawName) && pokeKoJoined) {
     category = 'dynamax';
-    koTitle = `맥스 월요일: 다이맥스 ${pokeKo}`;
-    koSummary = `파워스팟 맥스배틀에 다이맥스 ${pokeKo} 집중 등장!`;
-  } else if (/gigantamax/i.test(rawName) && pokeKo) {
+    koTitle = `맥스 월요일: 다이맥스 ${pokeKoJoined}`;
+    koSummary = `파워스팟 맥스배틀에 다이맥스 ${pokeKoJoined} 집중 등장!`;
+  } else if (/gigantamax/i.test(rawName) && pokeKoJoined) {
     category = 'dynamax';
-    koTitle = `거다이맥스 맥스배틀: 거다이맥스 ${pokeKo}`;
-    koSummary = `파워스팟에서 거다이맥스 ${pokeKo} 배틀이 진행됩니다!`;
-  } else if ((/dynamax/i.test(rawName) || rawType.includes('max')) && pokeKo) {
+    koTitle = `거다이맥스 맥스배틀: 거다이맥스 ${pokeKoJoined}`;
+    koSummary = `파워스팟에서 거다이맥스 ${pokeKoJoined} 배틀이 진행됩니다!`;
+  } else if ((/dynamax/i.test(rawName) || rawType.includes('max')) && pokeKoJoined) {
     category = 'dynamax';
-    koTitle = `다이맥스 맥스배틀: ${pokeKo}`;
-    koSummary = `파워스팟 맥스배틀에 다이맥스 ${pokeKo} 등장!`;
-  } else if (/raid hour/i.test(rawName) && pokeKo) {
+    koTitle = `다이맥스 맥스배틀: ${pokeKoJoined}`;
+    koSummary = `파워스팟 맥스배틀에 다이맥스 ${pokeKoJoined} 등장!`;
+  } else if (/max battle day/i.test(rawName)) {
+    category = 'dynamax';
+    koTitle = pokeKoJoined ? `스페셜 맥스배틀 데이: ${pokeKoJoined}` : '스페셜 맥스배틀 데이';
+    koSummary = '파워스팟 맥스 입자 한도 증가 및 특별 맥스배틀 보스가 집중 등장합니다.';
+  } else if (/raid hour/i.test(rawName) && pokeKoJoined) {
     category = 'raid';
-    koTitle = `전설 레이드 아워: ${pokeKo}`;
-    koSummary = `수요일 저녁 6시~7시 전국 체육관에 ${pokeKo} 일제 등장!`;
-  } else if (/mega\s+/i.test(rawName) && pokeKo) {
+    koTitle = `전설 레이드 아워: ${pokeKoJoined}`;
+    koSummary = `수요일 저녁 6시~7시 전국 체육관에 ${pokeKoJoined} 일제 등장!`;
+  } else if (/mega\s+/i.test(rawName) && pokeKoJoined) {
     category = 'raid';
-    koTitle = `메가 레이드: 메가${pokeKo}`;
-    koSummary = `체육관 메가 레이드에 메가${pokeKo} 보스가 등장합니다.`;
-  } else if (/shadow/i.test(rawName) && /raid/i.test(rawName) && pokeKo) {
+    koTitle = `메가 레이드: 메가${pokeKoJoined}`;
+    koSummary = `체육관 메가 레이드에 메가${pokeKoJoined} 보스가 등장합니다.`;
+  } else if (/shadow/i.test(rawName) && /raid/i.test(rawName) && pokeKoJoined) {
     category = 'raid';
-    koTitle = `그림자 레이드: 그림자 ${pokeKo}`;
-    koSummary = `체육관 그림자 레이드에 그림자 ${pokeKo} 보스가 등장합니다.`;
+    koTitle = `그림자 레이드: 그림자 ${pokeKoJoined}`;
+    koSummary = `체육관 그림자 레이드에 그림자 ${pokeKoJoined} 보스가 등장합니다.`;
   } else if (/raid day/i.test(rawName)) {
     category = 'raid';
-    koTitle = pokeKo ? `스페셜 레이드 데이: ${pokeKo}` : '스페셜 레이드 데이';
+    koTitle = pokeKoJoined ? `스페셜 레이드 데이: ${pokeKoJoined}` : '스페셜 레이드 데이';
     koSummary = '무료 레이드패스 추가 지급 및 레이드 보스 집중 등장 이벤트입니다.';
-  } else if ((/5-star/i.test(rawName) || /raids/i.test(rawName)) && pokeKo) {
+  } else if ((/5-star/i.test(rawName) || /raids/i.test(rawName)) && pokeKoJoined) {
     category = 'raid';
-    koTitle = `5성 전설 레이드: ${pokeKo}`;
-    koSummary = `전설 레이드 보스로 ${pokeKo}가 등장하는 기간입니다.`;
+    koTitle = `5성 전설 레이드: ${pokeKoJoined}`;
+    koSummary = `전설 레이드 보스로 ${pokeKoJoined} 등장 기간입니다.`;
   } else if (/research day/i.test(rawName)) {
     category = 'special';
-    koTitle = pokeKo ? `리서치 데이: ${pokeKo}` : '필드 리서치 데이';
+    koTitle = pokeKoJoined ? `리서치 데이: ${pokeKoJoined}` : '필드 리서치 데이';
     koSummary = '포켓스톱 한정 필드 리서치에서 고개체·이로치 확률이 대폭 상승합니다.';
   } else if (/hatch day/i.test(rawName)) {
     category = 'special';
-    koTitle = pokeKo ? `🥚 알 부화 데이: ${pokeKo}` : '🥚 스페셜 알 부화 데이';
+    koTitle = pokeKoJoined ? `🥚 알 부화 데이: ${pokeKoJoined}` : '🥚 스페셜 알 부화 데이';
     koSummary = '2km 알 부화 확률 및 색이 다른 포켓몬 부화 확률 상승 이벤트입니다.';
   } else {
-    // Reject untranslated generic English event titles so the calendar stays 100% clean Korean!
     return null;
   }
 
@@ -391,7 +570,7 @@ function translateScrapedEventToKorean(item: {
       ? `${String(item.start).slice(11, 16)} 시작`
       : undefined,
     summary: koSummary,
-    featuredPokemonIds: matchedPoke ? [matchedPoke.id] : undefined,
+    featuredPokemonIds: matchedList.length > 0 ? matchedList.map((m) => m.id) : undefined,
     externalLink: item.link,
   };
 }
@@ -415,7 +594,6 @@ export function buildMonthEvents(
 ): PogoCalendarEvent[] {
   const merged: PogoCalendarEvent[] = [...CURATED_KO_EVENTS];
 
-  // Add Korean-translated live events only if not duplicating curated date + category
   for (const lv of liveKoEvents) {
     const isDup = merged.some(
       (m) => m.category === lv.category && m.startDate === lv.startDate
@@ -429,7 +607,7 @@ export function buildMonthEvents(
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(year, monthZeroBased, d);
     const ymd = formatYmd(dt);
-    const dow = dt.getDay();
+    const dow = dt.getDay(); // 1=Mon, 3=Wed, 4=Thu (Spotlight Hour moved to Thursday!)
 
     if (dow === 1) {
       const hasMax = merged.some(
@@ -438,29 +616,12 @@ export function buildMonthEvents(
       if (!hasMax) {
         merged.push({
           id: `routine-max-${ymd}`,
-          title: '맥스 월요일 (다이맥스 아워)',
+          title: '맥스 월요일 (이달의 다이맥스 추후 공개)',
           category: 'dynamax',
           startDate: ymd,
           endDate: ymd,
-          timeLabel: '18:00 ~ 19:00',
-          summary: '매주 월요일 저녁 6시! 주변 파워스팟에 이달의 다이맥스 포켓몬이 일제히 등장합니다.',
-        });
-      }
-    } else if (dow === 2) {
-      const hasSpot = merged.some(
-        (e) => e.category === 'spotlight' && isDateInRange(ymd, e.startDate, e.endDate)
-      );
-      if (!hasSpot) {
-        merged.push({
-          id: `routine-spot-${ymd}`,
-          title: '화요 스포트라이트 아워',
-          category: 'spotlight',
-          startDate: ymd,
-          endDate: ymd,
-          timeLabel: '18:00 ~ 19:00',
-          summary:
-            '매주 화요일 저녁 6시! 주인공 포켓몬 대량발생 및 별의모래·경험치·사탕 2배 보너스 시간입니다.',
-          kidTip: '박사님께 보낼 포켓몬을 모아뒀다가 사탕 2배 스포트라이트 화요일에 한꺼번에 보내면 사탕이 2배!',
+          timeLabel: '월요일 18:00 ~ 19:00',
+          summary: '매주 월요일 저녁 6시! 주변 파워스팟에 이달의 다이맥스 포켓몬이 집중 등장합니다.',
         });
       }
     } else if (dow === 3) {
@@ -470,12 +631,28 @@ export function buildMonthEvents(
       if (!hasRaid) {
         merged.push({
           id: `routine-raid-${ymd}`,
-          title: '수요 전설 레이드 아워',
+          title: '수요 전설 레이드 아워 (보스 추후 공개)',
           category: 'raid',
           startDate: ymd,
           endDate: ymd,
-          timeLabel: '18:00 ~ 19:00',
-          summary: '매주 수요일 저녁 6시! 체육관마다 5성 전설 레이드 알이 동시에 부화해 사람이 많이 모입니다.',
+          timeLabel: '수요일 18:00 ~ 19:00',
+          summary: '매주 수요일 저녁 6시! 체육관마다 5성 전설 레이드 알이 동시에 부화합니다.',
+        });
+      }
+    } else if (dow === 4) {
+      const hasSpot = merged.some(
+        (e) => e.category === 'spotlight' && isDateInRange(ymd, e.startDate, e.endDate)
+      );
+      if (!hasSpot) {
+        merged.push({
+          id: `routine-spot-${ymd}`,
+          title: '목요 스포트라이트 아워 (대상 추후 공개)',
+          category: 'spotlight',
+          startDate: ymd,
+          endDate: ymd,
+          timeLabel: '목요일 18:00 ~ 19:00',
+          summary:
+            '매주 목요일 저녁 6시! 주인공 포켓몬 대량발생 및 별의모래·경험치·사탕 2배 보너스 시간입니다. (대상 포켓몬은 전월 말 공지 시 자동 반영됩니다.)',
         });
       }
     }
@@ -503,8 +680,8 @@ export function saveCustomEvents(list: PogoCalendarEvent[]): void {
 
 export async function fetchLiveScrapedDuckEvents(forceRefresh = false): Promise<PogoCalendarEvent[]> {
   try {
-    // Purge old v1 English cache if present
     localStorage.removeItem('pogo_judge_live_events_v1');
+    localStorage.removeItem('pogo_judge_live_ko_events_v2');
 
     if (!forceRefresh) {
       const cachedRaw = localStorage.getItem(LIVE_KO_CACHE_KEY);

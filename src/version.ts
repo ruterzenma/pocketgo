@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.7.0';
+export const APP_VERSION = 'v1.7.1';
 export const APP_RELEASE_DATE = '2026-12-06';
 
 export interface VersionLog {
@@ -9,6 +9,16 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.7.1',
+    date: '2026-12-06',
+    title: '특수폼·합체폼 고유 일러스트 분리 적용 & 알로라 투어·목요 스포트라이트 일정 보완',
+    changes: [
+      '네크로즈마(황혼의갈기·새벽의날개), 블랙·화이트큐레무, 오리진폼, 영물폼, 검왕·방패왕, 알로라·가라르·히스이·팔데아 등 전 특수폼(109종) 고유 일러스트 매핑 적용',
+      '2027년 2월 27일~28일 포켓몬GO 투어: 알로라지방(글로벌) 및 2027년 1~2월 공식 주요 일정 반영 + 외부 피드 GO Tour/GO Fest 한글 번역 규칙 추가',
+      '스포트라이트 아워 요일 변경(화요일 ➔ 목요일) 반영 및 12월 전 주차(꼬시레·찌르꼬·꽁어름·딜리버드·플러시&마이농) 주인공·2배 보너스 수록',
+    ],
+  },
   {
     version: 'v1.7.0',
     date: '2026-12-06',
