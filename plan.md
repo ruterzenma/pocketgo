@@ -29,7 +29,7 @@
 
 ```
 [사용자 입력 계층]
- ├── 📸 스크린샷 업로더 (Canvas 막대 픽셀 분석 + 한글/영문 OCR + 선택형 Gemini Vision)
+ ├── 📸 스크린샷 업로더 (Canvas 막대 픽셀 분석 + 한글 OCR + 선택형 Gemini Vision)
  └── ✏️ 직접 입력기 (한글 자모·초성 검색 엔진 + 5×3 개체치 막대 + 그림자/CP 옵션)
           │
           ▼
@@ -49,7 +49,7 @@
 ### 3.1 기술 스택
 - **프론트엔드**: React 19, TypeScript, Vite 6
 - **스타일링**: Tailwind CSS v4, Pretendard 한글 웹폰트, Lucide 아이콘
-- **이미지/문자인식**: HTML5 Offscreen Canvas 픽셀 기하 분석 + `tesseract.js` (`kor+eng` 클라이언트 OCR) + 선택형 Gemini 2.5 Flash Vision API 연동
+- **이미지/문자인식**: HTML5 Offscreen Canvas 픽셀 기하 분석 + `tesseract.js` (`kor` 한글 클라이언트 OCR, 첫 인식 때 학습 데이터 1회 다운로드) + 선택형 Gemini 2.5 Flash Vision API 연동
 
 ### 3.2 스크린샷 자동 인식 3단계 파이프라인 (`screenshotScanner.ts`)
 유료 서버나 필수 API 키 없이도 동작하도록 다중 파이프라인으로 설계했습니다.
@@ -125,13 +125,16 @@ pocketgo/
 ├── public/
 │   ├── manifest.webmanifest          # PWA 홈화면 앱 설치 매니페스트
 │   ├── sw.js                         # 오프라인 캐시 백업 서비스 워커
-│   └── icon.svg / icon-192·512.png   # 앱 아이콘 및 iOS 터치 아이콘
+│   ├── icon.svg / icon-192·512.png   # 앱 아이콘
+│   └── apple-touch-icon.png          # iOS 홈화면 터치 아이콘
 ├── package.json                      # 의존성 및 실행 스크립트
 ├── vite.config.ts                    # Vite + React + Tailwind v4 설정
 ├── plan.md                           # 프로젝트 기획 및 아키텍처 계획서
-├── README.md                         # 실행 가이드
+├── README.md                         # 공개용 소개·기능·저장·실행·배포·수정 규칙 안내 (plan.md 요약본)
+├── .github/workflows/deploy.yml      # main 푸시 시 GitHub Pages 자동 빌드·배포
 └── src/
     ├── main.tsx                      # 앱 엔트리 포인트
+    ├── vite-env.d.ts                 # Vite 타입 선언
     ├── version.ts                    # 앱 버전 상수 및 릴리스 변경 이력(Changelog) 관리
     ├── App.tsx                       # 메인 반응형 레이아웃 및 상태/보관함 관리
     ├── index.css                     # 글로벌 스타일
@@ -200,6 +203,13 @@ pocketgo/
 
 버전 규칙은 `Major.Minor.Patch` (Semantic Versioning) 체계를 따르며, 코드 내 `src/version.ts` 및 `package.json`과 본 문서를 함께 갱신합니다.
 
+**버전을 올릴 때 함께 할 일 (체크리스트)**
+1. `src/version.ts`(`APP_VERSION` + `VERSION_HISTORY` 맨 앞), `package.json`의 `version`, `public/sw.js`의 `CACHE_NAME`을 같은 버전으로 맞춥니다.
+2. 이 문서 맨 위 **현재 버전**과 아래 변경 이력 표, 필요하면 6장 체크리스트를 갱신합니다. 사용자에게 보이는 기능이 바뀌면 `README.md`도 함께 고칩니다.
+3. `npm run build`(타입 검사 포함)가 통과하는지 확인하고 `Release vX.Y.Z: ...` 형식으로 커밋합니다.
+4. `main`에 푸시하면 GitHub Actions가 자동 배포합니다. 배포 사이트 상단 버전 배지로 반영을 확인합니다.
+5. GitHub **Releases**에 `vX.Y.Z` 태그로 릴리스를 만들고 한글 변경 요약을 적습니다. (`v1.7.2`부터 시작, 이전 버전은 커밋으로만 관리)
+
 | 버전 | 일자 | 주요 변경 요약 | 세부 내역 |
 | :--- | :--- | :--- | :--- |
 | **`v1.7.2`** | 2026-12-06 | 이벤트 달력 실시간 자동 갱신 우선 적용 | • 공개 일정 피드(ScrapedDuck)를 기본으로, 손으로 적은 일정은 피드에 없거나 연결이 끊겼을 때 쓰는 예비용으로 전환<br>• 주인공 포켓몬이 다르면 최신 피드로 자동 교체, 같으면 더 자세한 한글 설명 유지<br>• 커뮤니티 데이·레이드 보스 포켓몬, 스포트라이트 보너스, 일반 이벤트 제목 한글 자동 표기 및 투어 중복 합치기 |
@@ -239,9 +249,15 @@ pocketgo/
 - 비공개로 바꾸면 무료 GitHub 계정에서는 **GitHub Pages 배포가 멈춰 앱 주소가 꺼질 수 있습니다**(비공개 저장소 Pages는 유료 요금제 필요).
 - 배포는 `main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 자동으로 합니다. 기기에서는 앱을 껐다 켜면 새 버전이 반영됩니다.
 
-### 8.4 점검 기록
+### 8.4 문서와 릴리스 위치
+- `plan.md`(이 문서): 설계·규칙·변경 이력·운영 메모의 **원본**. 다른 도구로 작업할 때 가장 먼저 읽습니다.
+- `README.md`: GitHub 첫 화면용 공개 소개. 공개 저장소이므로 **가족·개인 정보는 적지 않습니다.**
+- GitHub Releases: https://github.com/ruterzenma/pocketgo/releases (`v1.7.2`부터)
+
+### 8.5 점검 기록
 | 일자 | 버전 | 점검 내용 | 결과 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-06 | `v1.7.1` | plan.md 내용과 실제 코드 대조 (파일 구조·버전·1,133종 DB·CPM Lv.50·4,096 조합·Gemini 2.5 Flash·배포 워크플로) | 일치, 타입 검사 통과. 단, 고유 폼 일러스트 수는 문서 109종 / 실제 `spriteId` 99종 (그대로 두기로 결정) |
 | 2026-12-06 | `v1.7.2` | 실제 피드 데이터로 합치기 규칙 시험 (낡은 일정 자동 교체, 피드 끊김 시 예비 일정 표시) | 정상 |
 | 2026-12-06 | `v1.7.2` | 배포 사이트(`ruterzenma.github.io/pocketgo/`) 달력 확인 | **12월**: 피드 일정·한글 이벤트·목요 스포트라이트 5개 정상 / **1월**: 새해 이벤트·메가대여르 레이드 자동 표시 / **2월**: 알로라 투어 중복 없이 현장(2/19~21)·글로벌(2/27~28) 2건 / **3월**: 발표 전이라 "추후 공개" 칸만 표시. 영문 원문 노출·콘솔 오류 없음 |
+| 2026-12-06 | `v1.7.2` | `README.md` 공개용 보완 및 GitHub Release `v1.7.2` 생성 | README에 적은 수치(카운터 TOP 8·6, Lv.20·25 백 CP)·저장 이름을 코드와 대조해 일치 확인. 플랜 문서의 OCR 언어 표기(`kor+eng` → 실제 `kor`)와 파일 구조 누락(`apple-touch-icon.png`, `vite-env.d.ts`, `deploy.yml`)을 바로잡음 |
