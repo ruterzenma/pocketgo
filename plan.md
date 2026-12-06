@@ -252,7 +252,12 @@ pocketgo/
 ### 8.4 문서와 릴리스 위치
 - `plan.md`(이 문서): 설계·규칙·변경 이력·운영 메모의 **원본**. 다른 도구로 작업할 때 가장 먼저 읽습니다.
 - `README.md`: GitHub 첫 화면용 공개 소개. 공개 저장소이므로 **가족·개인 정보는 적지 않습니다.**
-- GitHub Releases: https://github.com/ruterzenma/pocketgo/releases (`v1.7.2`부터)
+- GitHub Releases: https://github.com/ruterzenma/pocketgo/releases (`v1.7.2`부터, 이전 버전 릴리스는 만들지 않음 — 앱 버전 이력 모달과 7장으로 대신함)
+- GitHub 저장소 **About** 설정 (2026-12-06, `gh repo edit`로 설정)
+  - 설명: `포켓몬GO 개체값·레이드·GO배틀리그 판독기 | 스크린샷 자동 인식, 졸업스킬 추천, 이벤트 달력 (한글 PWA)`
+  - 웹사이트: `https://ruterzenma.github.io/pocketgo/`
+  - 태그: `pokemon-go`, `pokemongo`, `iv-calculator`, `react`, `typescript`, `vite`, `pwa`, `korean`
+  - 큰 기능이 추가되면 설명 문구도 함께 고칩니다. 저장소 설정이라 코드·앱 동작과는 무관합니다.
 
 ### 8.5 점검 기록
 | 일자 | 버전 | 점검 내용 | 결과 |
