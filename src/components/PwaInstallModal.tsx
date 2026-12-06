@@ -121,6 +121,10 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
               <Smartphone className="w-4 h-4 text-rose-500" />
               아이패드 · 아이폰 (Safari 브라우저)
             </div>
+            <p className="text-[11px] sm:text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+              카카오톡·크롬 등 <strong>다른 앱에서 열었다면</strong> 먼저 공유(또는 ⋯) 버튼 →{' '}
+              <strong>Safari로 열기</strong>를 누른 뒤 아래 순서를 따라 주세요.
+            </p>
             <ol className="space-y-1.5 text-xs text-slate-600 list-decimal list-inside leading-relaxed">
               <li>
                 Safari 주소창 옆(또는 하단)의{' '}
