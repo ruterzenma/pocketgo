@@ -382,7 +382,7 @@ export const CURATED_KO_EVENTS: PogoCalendarEvent[] = [
   },
 ];
 
-const LIVE_KO_CACHE_KEY = 'pogo_judge_live_ko_events_v3';
+const LIVE_KO_CACHE_KEY = 'pogo_judge_live_ko_events_v4';
 const CUSTOM_EVENTS_KEY = 'pogo_judge_custom_events_v1';
 
 // Build English -> Korean Pokemon Name Lookup from our 1,133 species DB
@@ -430,6 +430,74 @@ function translateRegionInTour(rawName: string): string {
   return '';
 }
 
+// 실시간 피드(ScrapedDuck)의 상세 데이터 중 앱에서 쓰는 부분
+interface ScrapedExtraData {
+  spotlight?: { name?: string; bonus?: string; list?: { name?: string }[] };
+  raidbattles?: { bosses?: { name?: string }[] };
+  communityday?: { spawns?: { name?: string }[] };
+}
+
+// 달력에 넣지 않는 피드 일정 종류 (시즌·배틀리그·패스·리서치처럼 길거나 아이에게 의미 없는 것)
+const SKIPPED_EVENT_TYPES = [
+  'season',
+  'go-battle-league',
+  'go-pass',
+  'choose-your-path',
+  'timed-research',
+  'research',
+];
+
+function collectExtraPokemonNames(extra?: ScrapedExtraData): string {
+  if (!extra) return '';
+  const names: string[] = [];
+  if (extra.spotlight?.list) names.push(...extra.spotlight.list.map((p) => p.name || ''));
+  else if (extra.spotlight?.name) names.push(extra.spotlight.name);
+  if (extra.raidbattles?.bosses) names.push(...extra.raidbattles.bosses.map((p) => p.name || ''));
+  if (extra.communityday?.spawns) names.push(...extra.communityday.spawns.map((p) => p.name || ''));
+  return names.filter(Boolean).join(', ');
+}
+
+// 스포트라이트 아워 보너스 영문 → 한글
+function translateSpotlightBonus(bonus?: string): string {
+  if (!bonus) return '';
+  const b = bonus.toLowerCase();
+  const what = /transfer/.test(b)
+    ? '박사행 사탕'
+    : /evolution/.test(b) && /xp/.test(b)
+    ? '진화 경험치'
+    : /evolution/.test(b)
+    ? '진화 별의모래'
+    : /stardust/.test(b)
+    ? '포획 별의모래'
+    : /candy/.test(b)
+    ? '포획 사탕'
+    : /xp/.test(b)
+    ? '포획 경험치'
+    : '';
+  return what ? `${what} 2배` : '';
+}
+
+// 자주 나오는 이벤트 이름의 주제 낱말 → 한글 제목 (모르면 빈 문자열)
+function translateEventTheme(rawName: string): string {
+  const rules: [RegExp, string][] = [
+    [/lunar new year/i, '🧧 설날 이벤트'],
+    [/new year/i, '🎆 새해 이벤트'],
+    [/holiday|christmas|winter/i, '🎄 겨울 홀리데이 이벤트'],
+    [/halloween/i, '🎃 할로윈 이벤트'],
+    [/valentine|love/i, '💝 발렌타인 이벤트'],
+    [/anniversary/i, '🎂 포켓몬GO 주년 이벤트'],
+    [/spring/i, '🌸 봄 이벤트'],
+    [/summer/i, '☀️ 여름 이벤트'],
+    [/tropical|paradise/i, '🏝️ 트로피컬 이벤트'],
+    [/showers|meteor|geminid/i, '🌠 별똥별 이벤트'],
+    [/champions/i, '🏆 포켓몬 챔피언스 이벤트'],
+    [/fashion/i, '👗 패션 위크 이벤트'],
+    [/safari/i, '🌿 사파리 존 이벤트'],
+  ];
+  for (const [re, ko] of rules) if (re.test(rawName)) return ko;
+  return '';
+}
+
 function translateScrapedEventToKorean(item: {
   eventID?: string;
   name?: string;
@@ -437,6 +505,7 @@ function translateScrapedEventToKorean(item: {
   start?: string;
   end?: string;
   link?: string;
+  extraData?: ScrapedExtraData;
 }): PogoCalendarEvent | null {
   if (!item.name || !item.start || !item.end) return null;
   const startDate = String(item.start).slice(0, 10);
@@ -451,14 +520,20 @@ function translateScrapedEventToKorean(item: {
   const rawName = item.name.trim();
 
   const isMajorFestival = /go\s*tour|go\s*fest|wild\s*area/i.test(rawName);
-  if (!isMajorFestival && (daySpan > 10 || rawType.includes('season') || rawType.includes('go-battle-league'))) {
+  if (!isMajorFestival && (daySpan > 10 || SKIPPED_EVENT_TYPES.some((t) => rawType.includes(t)))) {
     return null;
   }
   if (/unannounced/i.test(rawName)) {
     return null;
   }
 
-  const matchedList = findAllKoreanSpeciesInEnglishTitle(rawName);
+  // 제목에 포켓몬 이름이 없으면(예: "December Community Day 2026") 상세 데이터의 포켓몬 목록에서 찾는다
+  let matchedList = findAllKoreanSpeciesInEnglishTitle(rawName);
+  if (matchedList.length === 0) {
+    const extraNames = collectExtraPokemonNames(item.extraData);
+    if (extraNames) matchedList = findAllKoreanSpeciesInEnglishTitle(extraNames);
+  }
+  const spotlightBonusKo = translateSpotlightBonus(item.extraData?.spotlight?.bonus);
   const isAlolan = /alolan/i.test(rawName);
   const isGalarian = /galarian/i.test(rawName);
   const isHisuian = /hisuian/i.test(rawName);
@@ -511,7 +586,7 @@ function translateScrapedEventToKorean(item: {
   } else if (/spotlight hour/i.test(rawName) && pokeKoJoined) {
     category = 'spotlight';
     koTitle = `스포트라이트 아워: ${pokeKoJoined}`;
-    koSummary = `목요일 저녁 6시~7시 ${pokeKoJoined} 대량발생 및 스페셜 보너스 2배!`;
+    koSummary = `목요일 저녁 6시~7시 ${pokeKoJoined} 대량발생 및 ${spotlightBonusKo || '스페셜 보너스 2배'}!`;
   } else if (/max monday/i.test(rawName) && pokeKoJoined) {
     category = 'dynamax';
     koTitle = `맥스 월요일: 다이맥스 ${pokeKoJoined}`;
@@ -556,6 +631,18 @@ function translateScrapedEventToKorean(item: {
     category = 'special';
     koTitle = pokeKoJoined ? `🥚 알 부화 데이: ${pokeKoJoined}` : '🥚 스페셜 알 부화 데이';
     koSummary = '2km 알 부화 확률 및 색이 다른 포켓몬 부화 확률 상승 이벤트입니다.';
+  } else if (rawType === 'event' || rawType.includes('hatch') || rawType.includes('research-day')) {
+    // 이름을 모르는 일반 이벤트도 버리지 않고 한글 일반 문구로 보여준다 (영문 원문은 노출하지 않음)
+    category = 'special';
+    const themeKo = translateEventTheme(rawName);
+    koTitle = themeKo
+      ? `${themeKo}${pokeKoJoined ? `: ${pokeKoJoined}` : ''}`
+      : pokeKoJoined
+      ? `🎉 스페셜 이벤트: ${pokeKoJoined}`
+      : '🎉 포켓몬GO 스페셜 이벤트';
+    koSummary = pokeKoJoined
+      ? `${pokeKoJoined} 등장 증가 및 이벤트 보너스 기간입니다. 자세한 내용은 아래 링크에서 확인하세요.`
+      : '기간 한정 이벤트가 진행됩니다. 자세한 내용은 아래 링크에서 확인하세요.';
   } else {
     return null;
   }
@@ -586,20 +673,72 @@ export function isDateInRange(ymd: string, startYmd: string, endYmd: string): bo
   return ymd >= startYmd && ymd <= endYmd;
 }
 
+/**
+ * 손으로 적은 일정(curated)과 실시간 피드 일정(live)을 합친다.
+ * - 실시간 피드에 있는 일정이 기본이다. 손으로 적은 일정은 피드가 끊겼거나 피드에 없는 날을 채우는 예비용이다.
+ * - 같은 일정(종류·시작일이 같고, 종료일도 같거나 피드 쪽에 포켓몬 정보가 없음)이면:
+ *   · 포켓몬이 겹치거나 피드 쪽 포켓몬을 모르면 → 손으로 다듬은 한글 설명이 더 자세하므로 curated를 쓴다.
+ *   · 포켓몬이 다르면 → curated가 낡은 정보이므로 피드 일정으로 바꾼다 (아이 팁은 엉뚱해질 수 있어 옮기지 않음).
+ * - 피드끼리 제목이 같고 날짜가 겹치는 중복(예: 투어 도시별·울트라 나이트 행사)은 하나로 합친다.
+ * - 투어·페스트는 이미 손으로 적은 같은 축제가 날짜가 겹치게 있으면 피드 쪽을 뺀다.
+ */
+export function mergeCuratedWithLive(
+  curated: PogoCalendarEvent[],
+  live: PogoCalendarEvent[]
+): PogoCalendarEvent[] {
+  const overlaps = (a: PogoCalendarEvent, b: PogoCalendarEvent) =>
+    a.startDate <= b.endDate && b.startDate <= a.endDate;
+  const festivalKey = (title: string) =>
+    /포켓몬GO 투어/.test(title) ? 'tour' : /포켓몬GO 페스트/.test(title) ? 'fest' : '';
+
+  const liveUnique: PogoCalendarEvent[] = [];
+  for (const lv of live) {
+    const twin = liveUnique.find((u) => u.title === lv.title && overlaps(u, lv));
+    if (twin) {
+      // 같은 행사가 여러 줄로 나뉜 경우 기간을 넓혀 하나로 합친다
+      if (lv.startDate < twin.startDate) twin.startDate = lv.startDate;
+      if (lv.endDate > twin.endDate) twin.endDate = lv.endDate;
+      continue;
+    }
+    const fk = festivalKey(lv.title);
+    if (fk && curated.some((c) => festivalKey(c.title) === fk && overlaps(c, lv))) continue;
+    liveUnique.push({ ...lv });
+  }
+
+  const result: PogoCalendarEvent[] = [];
+  const usedLive = new Set<PogoCalendarEvent>();
+  for (const cur of curated) {
+    const same = liveUnique.find(
+      (lv) =>
+        !usedLive.has(lv) &&
+        lv.category === cur.category &&
+        lv.startDate === cur.startDate &&
+        (lv.endDate === cur.endDate || !lv.featuredPokemonIds?.length)
+    );
+    if (!same) {
+      result.push(cur);
+      continue;
+    }
+    usedLive.add(same);
+    const livePoke = same.featuredPokemonIds ?? [];
+    const curPoke = cur.featuredPokemonIds ?? [];
+    const pokemonAgree = livePoke.length === 0 || livePoke.some((id) => curPoke.includes(id));
+    result.push(pokemonAgree ? cur : same);
+  }
+
+  for (const lv of liveUnique) {
+    if (!usedLive.has(lv)) result.push(lv);
+  }
+  return result;
+}
+
 export function buildMonthEvents(
   year: number,
   monthZeroBased: number,
   liveKoEvents: PogoCalendarEvent[],
   customEvents: PogoCalendarEvent[]
 ): PogoCalendarEvent[] {
-  const merged: PogoCalendarEvent[] = [...CURATED_KO_EVENTS];
-
-  for (const lv of liveKoEvents) {
-    const isDup = merged.some(
-      (m) => m.category === lv.category && m.startDate === lv.startDate
-    );
-    if (!isDup) merged.push(lv);
-  }
+  const merged = mergeCuratedWithLive(CURATED_KO_EVENTS, liveKoEvents);
 
   merged.push(...customEvents);
 
@@ -682,6 +821,7 @@ export async function fetchLiveScrapedDuckEvents(forceRefresh = false): Promise<
   try {
     localStorage.removeItem('pogo_judge_live_events_v1');
     localStorage.removeItem('pogo_judge_live_ko_events_v2');
+    localStorage.removeItem('pogo_judge_live_ko_events_v3');
 
     if (!forceRefresh) {
       const cachedRaw = localStorage.getItem(LIVE_KO_CACHE_KEY);

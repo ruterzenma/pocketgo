@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.7.1';
+export const APP_VERSION = 'v1.7.2';
 export const APP_RELEASE_DATE = '2026-12-06';
 
 export interface VersionLog {
@@ -9,6 +9,17 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.7.2',
+    date: '2026-12-06',
+    title: '이벤트 달력 실시간 자동 갱신 우선 적용',
+    changes: [
+      '공개 일정 피드(ScrapedDuck)를 기본으로 쓰고, 손으로 적은 일정은 피드에 없거나 연결이 끊겼을 때만 보이는 예비용으로 전환',
+      '손으로 적은 일정과 피드의 주인공 포켓몬이 다르면 최신 피드 내용으로 자동 교체 (같으면 더 자세한 한글 설명 유지)',
+      '피드 상세 정보에서 커뮤니티 데이·레이드 보스 포켓몬과 스포트라이트 보너스(사탕·별의모래·경험치 2배)를 한글로 자동 표기',
+      '새해·홀리데이·트로피컬 등 일반 이벤트도 한글 제목으로 자동 표시, 투어 도시별 중복 일정 하나로 합치기',
+    ],
+  },
   {
     version: 'v1.7.1',
     date: '2026-12-06',
