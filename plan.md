@@ -63,6 +63,26 @@
 3. **3단계 — 선택형 AI 비전 모드**
    - 사용자가 원할 경우 무료 Gemini API 키를 브라우저에 등록하면, 이름이 가려진 캡처에서도 3D 포켓몬 외형만으로 종족·리전폼·개체치를 한 번에 인식합니다.
 
+### 3.3 이벤트 달력 자동 갱신 구조 (`eventCalendar.ts`, `v1.7.2~`)
+일정은 **공개 피드가 기본**이고, 코드에 손으로 적은 일정은 **예비용**입니다. 새 일정이 나와도 코드를 고칠 필요가 없습니다.
+
+1. **실시간 피드(기본)**: `fetchLiveScrapedDuckEvents()`가 공개 JSON(`raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json`)을 받아 `translateScrapedEventToKorean()`으로 한글 일정으로 바꿉니다.
+   - 6시간 동안 `localStorage`(`pogo_judge_live_ko_events_v4`)에 저장해 두고, 달력의 `[최신 한글 일정 새로고침]` 버튼은 즉시 다시 받습니다.
+   - 포켓몬 이름은 피드 제목에서 먼저 찾고, 없으면 상세 정보(`extraData`: `spotlight.list`, `raidbattles.bosses`, `communityday.spawns`)에서 찾습니다. 스포트라이트 보너스(`spotlight.bonus`)는 `translateSpotlightBonus()`로 한글화합니다.
+   - 시즌·배틀리그·GO 패스·리서치·경로 선택(`SKIPPED_EVENT_TYPES`)과 10일 넘는 일정(투어·페스트 제외), `Unannounced` 일정은 넣지 않습니다.
+   - 이름을 모르는 일반 이벤트(`eventType: event`)는 `translateEventTheme()`의 낱말 규칙(새해·홀리데이·할로윈 등)으로 한글 제목을 붙입니다. **영문 원문은 화면에 노출하지 않습니다(v1.5.1 원칙).**
+2. **손으로 적은 일정(예비용)**: `CURATED_KO_EVENTS`. 피드에 없거나 피드 연결이 실패했을 때만 쓰입니다.
+3. **합치기 규칙** (`mergeCuratedWithLive()`):
+   - 종류(`category`)와 시작일이 같고, 종료일도 같거나 피드 쪽 포켓몬 정보가 없으면 **같은 일정**으로 봅니다.
+   - 같은 일정에서 **주인공 포켓몬이 겹치거나 피드 쪽 포켓몬을 모르면 → 손으로 적은 일정 유지**(더 자세한 한글 설명·아이 팁), **포켓몬이 다르면 → 피드로 교체**(손으로 적은 정보가 낡은 것).
+   - 피드끼리 제목이 같고 날짜가 겹치면(투어 도시별·울트라 나이트) 하나로 합치고, 손으로 적은 같은 투어·페스트와 겹치면 피드 쪽을 뺍니다.
+4. **주간 루틴 자리표시**: 월요일(맥스 월요일)·수요일(레이드 아워)·목요일(스포트라이트 아워)에 일정이 없으면 `buildMonthEvents()`가 "추후 공개" 칸을 자동으로 채웁니다.
+5. **유지보수 규칙**
+   - 일상적인 일정은 **손으로 추가하지 않습니다.** 피드에 없는 한국 한정 행사나 아이 팁을 꼭 넣고 싶을 때만 `CURATED_KO_EVENTS`에 추가합니다.
+   - 번역 규칙(`translateScrapedEventToKorean`, `translateEventTheme`)을 바꾸면 옛 번역이 남지 않도록 `LIVE_KO_CACHE_KEY` 버전을 올리고 이전 키를 `removeItem` 목록에 추가합니다.
+   - 서비스 워커(`sw.js`)는 같은 주소의 파일만 캐시하므로 피드는 항상 새로 받아옵니다.
+   - 피드가 끊기면(사이트 중단·형식 변경) 빈 목록을 돌려주고 손으로 적은 일정만 보입니다.
+
 ---
 
 ## 4. 종합 판정 로직 및 초보자 함정 방지 설계 (`pogoMath.ts`)
@@ -127,7 +147,7 @@ pocketgo/
     │   ├── typeChart.ts              # 18개 속성 상성(2.56배 이중약점·1.6배 약점·반감) 계산 엔진
     │   ├── raidCounterEngine.ts      # 레이드 보스 약점 공략·100% 백 CP·최강/가성비 카운터 추천 엔진
     │   ├── dynamaxMeta.ts            # 다이맥스·거다이맥스 맥스배틀 티어·역할(딜러/탱커)·맥스기술 가이드
-    │   ├── eventCalendar.ts          # 공식 포고 일정·주간 루틴·글로벌 동기화·가족 약속 달력 엔진
+    │   ├── eventCalendar.ts          # 실시간 피드 우선 일정(손으로 적은 일정은 예비)·주간 루틴·가족 약속 달력 엔진
     │   └── screenshotScanner.ts      # Canvas 막대 픽셀 분석 + OCR + CP 후보 역산 + AI 비전
     └── components/
         ├── ScreenshotDropzone.tsx    # 스크린샷 업로드·붙여넣기·예시 체험 컴포넌트
@@ -171,6 +191,8 @@ pocketgo/
   - 전용 앱 아이콘(`192px·512px·apple-touch-icon`), `manifest.webmanifest`, 오프라인 지원 서비스 워커(`sw.js`), 전체화면 앱 모드 및 **`[앱 설치]`** 원클릭·안내 팝업 적용 완료
 - [x] **Step 6 (`v1.7.0`) — 외부 접속용 무료 클라우드 웹 배포**
   - GitHub Pages + GitHub Actions 자동 배포 파이프라인(`.github/workflows/deploy.yml`) 구축으로 PC 전원 없이도 야외에서 아드님 기기로 상시 접속 가능
+- [x] **Step 7 (`v1.7.2`) — 이벤트 달력 실시간 자동 갱신 우선 적용**
+  - 공개 피드를 기본, 손으로 적은 일정을 예비용으로 바꿔 매달 일정을 직접 고치지 않아도 되도록 개선 (자세한 구조는 **3.3** 참고)
 
 ---
 
