@@ -27,6 +27,7 @@ import { AiSettingsModal, GuideModal, VersionModal } from './components/Settings
 import { PwaInstallModal, usePwaInstall } from './components/PwaInstallModal';
 import { TypeChartModal, TypeTickerBar } from './components/TypeWeaknessUI';
 import { AlertModal } from './components/AlertModal';
+import { UpdateBanner } from './components/UpdateBanner';
 import { useAlertPrefs, useTodayDigest } from './utils/pogoFeed';
 import { useSubscription } from './utils/subscription';
 import { APP_RELEASE_DATE, APP_VERSION } from './version';
@@ -496,6 +497,8 @@ export const App: React.FC = () => {
           현재 버전 {APP_VERSION} ({APP_RELEASE_DATE}) · 변경 이력 보기
         </button>
       </footer>
+
+      <UpdateBanner />
 
       {/* Modals */}
       <AlertModal

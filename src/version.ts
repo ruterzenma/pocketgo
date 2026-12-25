@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.9.3';
+export const APP_VERSION = 'v1.9.4';
 export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
@@ -9,6 +9,12 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.9.4',
+    date: '2026-12-25',
+    title: '새 버전 바로 받기',
+    changes: ['앱을 열 때 항상 최신 화면을 받고, 켜 둔 동안 새 버전이 나오면 새로고침 안내를 표시'],
+  },
   {
     version: 'v1.9.3',
     date: '2026-12-25',
