@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pocketgo-mailbox",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // 주소에 구독 코드가 들어가므로 요청 기록을 남기지 않는다
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pocketgo-mailbox",
+      "database_id": "642f14cc-3f0a-4d10-a8cf-b457d69b4678",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    { "name": "SIGNUP_LIMIT", "namespace_id": "27001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "REQUEST_LIMIT", "namespace_id": "27002", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "vars": { "ALLOWED_ORIGINS": "https://ruterzenma.github.io" }
+  // 비밀값(wrangler secret put): EXPORT_TOKEN, TURNSTILE_SECRET
+  // TURNSTILE_SECRET이 없으면 새 구독 신청을 받지 않는다 (4단계에서 연다)
+}

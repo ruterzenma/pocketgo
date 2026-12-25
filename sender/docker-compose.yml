@@ -1,0 +1,24 @@
+services:
+  pocketgo-sender:
+    build: .
+    container_name: pocketgo-sender
+    init: true
+    stop_grace_period: 40s # 보내던 한 통(최대 20초)을 마칠 시간
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Seoul
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "3"
+
+# 172.x 주소를 쓰게 고정 (192.168.x를 받으면 NAS 밖으로 못 나감)
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/16

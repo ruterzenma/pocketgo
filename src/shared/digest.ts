@@ -8,9 +8,6 @@ import { AppearanceForm, ResolvedName, resolveSpeciesName } from './speciesResol
 // 브라우저 전용 기능(localStorage 등)을 여기서 쓰지 않는다.
 // 손으로 적은 일정(CURATED_KO_EVENTS)은 공략용 포켓몬이 섞여 있어 판정에 쓰지 않는다.
 
-/** 판정 규칙을 바꾸면 올린다. 앱과 발송기의 규칙이 같은지 비교하는 값 */
-export const DIGEST_RULES_VERSION = 1;
-
 export type AlertUse = 'raid' | 'great' | 'ultra' | 'master' | 'max';
 
 export const ALERT_USES: { id: AlertUse; label: string; short: string }[] = [

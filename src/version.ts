@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.8.0';
+export const APP_VERSION = 'v1.9.0';
 export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
@@ -9,6 +9,34 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.9.0',
+    date: '2026-12-25',
+    title: '매일 아침 폰 알림 구독',
+    changes: [
+      '[알림] 메뉴에서 누구나 무료로 구독: 매일 아침 8시에 오늘의 포켓몬 요약을 ntfy 앱으로 받기',
+      '매일 받기 / ⭐ 있는 날만 받기, 시험 알림 보내기, 아이폰·안드로이드 연결 안내',
+      '폰을 바꿔도 이어 쓰는 복구 코드, 새 코드 받기, 구독 해지',
+    ],
+  },
+  {
+    version: 'v1.8.2',
+    date: '2026-12-25',
+    title: '구독 우체통 준비',
+    changes: [
+      '알림 코드와 선택을 안전하게 맡아 두는 우체통(Cloudflare) 추가 (구독 메뉴는 다음 버전에서 열려요)',
+      '아침 알림 발송기가 우체통에서 구독 목록을 가져오도록 변경',
+    ],
+  },
+  {
+    version: 'v1.8.1',
+    date: '2026-12-25',
+    title: '아침 알림 발송기 준비',
+    changes: [
+      '매일 아침 8시에 오늘의 포켓몬 요약을 폰(ntfy)으로 보내는 발송기 추가 (지금은 만든 사람만 시험 중)',
+      '앱과 발송기의 ⭐ 강조 규칙이 달라지면 스스로 알아채는 장치 추가',
+    ],
+  },
   {
     version: 'v1.8.0',
     date: '2026-12-25',

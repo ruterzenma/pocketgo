@@ -1,13 +1,16 @@
 {
   "name": "pogo-judge",
   "private": true,
-  "version": "1.8.0",
+  "version": "1.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "esbuild tests/digest.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/digest.test.mjs --log-level=warning && node node_modules/.tmp/digest.test.mjs"
+    "test": "esbuild tests/*.test.ts --bundle --platform=node --format=esm --outdir=tests/.build --out-extension:.js=.mjs --log-level=warning && node --test --test-reporter=spec tests/.build/*.test.mjs",
+    "build:sender": "tsc -p sender && node scripts/build-sender.mjs",
+    "test:mailbox": "npm run build:sender && npm --prefix worker test",
+    "deploy:sender": "npm run build:sender && sed \"s#__BASE__#$PWD/sender#\" sender/deploy_nas.mjs | ego-browser nodejs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
@@ -17,6 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",

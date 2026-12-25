@@ -7,3 +7,10 @@ dist-ssr
 .env
 .env.*
 .claude/
+sender/build/
+sender/data/
+sender/*.local.*
+tests/.build/
+.dev.vars*
+.wrangler/
+worker/*.local.*

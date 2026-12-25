@@ -28,6 +28,7 @@ import { PwaInstallModal, usePwaInstall } from './components/PwaInstallModal';
 import { TypeChartModal, TypeTickerBar } from './components/TypeWeaknessUI';
 import { AlertModal } from './components/AlertModal';
 import { useAlertPrefs, useTodayDigest } from './utils/pogoFeed';
+import { useSubscription } from './utils/subscription';
 import { APP_RELEASE_DATE, APP_VERSION } from './version';
 
 const STORAGE_HISTORY_KEY = 'pogo_judge_history_v1';
@@ -70,6 +71,7 @@ export const App: React.FC = () => {
     alertPrefs,
     alertOpen || activeTab === 'calendar'
   );
+  const subscription = useSubscription(alertPrefs, setAlertPrefs, alertOpen);
   const [guideOpen, setGuideOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
@@ -500,6 +502,7 @@ export const App: React.FC = () => {
         open={alertOpen}
         prefs={alertPrefs}
         onPrefsChange={setAlertPrefs}
+        subscription={subscription}
         digest={digest}
         status={feedStatus}
         onReload={reloadFeed}

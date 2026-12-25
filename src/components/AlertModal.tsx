@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Bell, RefreshCw, Search, Star, X } from 'lucide-react';
 import { getPokemonById, searchPokemon } from '../data';
 import {
@@ -15,6 +15,8 @@ import {
 import { PokemonSpecies } from '../types/pokemon';
 import { MaxFormState } from '../utils/dynamaxMeta';
 import { FeedStatus } from '../utils/pogoFeed';
+import { Subscription } from '../utils/subscription';
+import { SubscribeSection } from './SubscribeSection';
 import { PokemonAvatar } from './PokemonAvatar';
 
 export function appearanceMode(a: Appearance): MaxFormState {
@@ -91,6 +93,7 @@ interface AlertModalProps {
   open: boolean;
   prefs: AlertPrefs;
   onPrefsChange: (next: AlertPrefs) => void;
+  subscription: Subscription;
   digest: Digest | null;
   status: FeedStatus;
   onReload: () => void;
@@ -102,6 +105,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
   open,
   prefs,
   onPrefsChange,
+  subscription,
   digest,
   status,
   onReload,
@@ -110,6 +114,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
 }) => {
   const [range, setRange] = useState<'today' | 'week'>('today');
   const [query, setQuery] = useState('');
+  const subscribeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -171,6 +176,14 @@ export const AlertModal: React.FC<AlertModalProps> = ({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => subscribeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="w-full rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-2 text-left text-xs font-extrabold text-indigo-700 cursor-pointer"
+        >
+          {subscription.sub ? '✅ 폰 알림 구독 중 · 코드 보기와 해지 ↓' : '📱 매일 아침 폰으로 받기 ↓'}
+        </button>
 
         <section className="space-y-2">
           <h4 className="text-sm font-extrabold text-slate-800">1. 어디에 쓸 포켓몬을 찾나요?</h4>
@@ -329,8 +342,11 @@ export const AlertModal: React.FC<AlertModalProps> = ({
           )}
         </section>
 
+        <div ref={subscribeRef}>
+          <SubscribeSection subscription={subscription} digest={digest} />
+        </div>
+
         <div className="border-t border-slate-100 pt-3 space-y-1 text-[11px] text-slate-500 leading-relaxed">
-          <p>📱 매일 아침 폰으로 보내 주는 알림은 준비 중이에요. 지금은 앱에서만 볼 수 있어요.</p>
           <p>평소 야생 포켓몬과 일부 이벤트의 등장 목록은 자료에 없어서 알려 줄 수 없어요.</p>
           <p>
             자료 출처:{' '}
