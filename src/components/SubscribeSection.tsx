@@ -274,13 +274,17 @@ export const SubscribeSection: React.FC<{ subscription: Subscription; digest: Di
             </li>
           </ol>
 
-          <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
-            <p className="text-xs text-slate-600">
-              <strong>복구 코드</strong>를 메모장에 저장해 두세요. 폰을 바꾸거나 기록을 지워도 이어 쓸 수 있어요.
-            </p>
-            <CopyRow key={`r-${s.sub.topic}`} label="복구 코드" value={recoveryCode(s.sub)} secret />
-            <p className="text-[11px] font-bold text-rose-600">두 코드는 비밀번호와 같아요. 다른 사람에게 알려 주지 마세요.</p>
-          </div>
+          <p className="text-[11px] font-bold text-rose-600">코드는 비밀번호와 같아요. 다른 사람에게 알려 주지 마세요.</p>
+
+          <details key={`d-${s.sub.topic}`} className="rounded-xl bg-white border border-slate-200 p-3">
+            <summary className="text-xs font-bold text-slate-600 cursor-pointer">폰 바꿀 때 쓰는 복구 코드 보기</summary>
+            <div className="space-y-2 pt-2">
+              <p className="text-xs text-slate-600">
+                ntfy 앱에 넣는 코드가 아니에요. 메모장에 저장해 두면 폰을 바꾸거나 기록이 지워져도 이 앱에서 구독을 이어서 고치고 해지할 수 있어요.
+              </p>
+              <CopyRow label="복구 코드" value={recoveryCode(s.sub)} secret />
+            </div>
+          </details>
 
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <button type="button" onClick={() => go('rotate')} className={linkButton}>

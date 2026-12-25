@@ -5,7 +5,7 @@
 PC·태블릿·스마트폰에서 쓸 수 있고, 홈 화면에 앱처럼 설치할 수 있습니다.
 
 - **바로 쓰기**: https://ruterzenma.github.io/pocketgo/
-- **현재 버전**: `v1.9.0` (변경 이력은 앱 상단 버전 배지 또는 [`plan.md` 7장](plan.md#7-버전-관리-및-변경-이력-version-history) 참고)
+- **현재 버전**: `v1.9.1` (변경 이력은 앱 상단 버전 배지 또는 [`plan.md` 7장](plan.md#7-버전-관리-및-변경-이력-version-history) 참고)
 
 ---
 

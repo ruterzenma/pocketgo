@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.9.0';
+export const APP_VERSION = 'v1.9.1';
 export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
@@ -9,6 +9,12 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.9.1',
+    date: '2026-12-25',
+    title: '복구 코드 접어 두기',
+    changes: ['알림 코드와 헷갈리지 않게 복구 코드를 접어 두고, 필요할 때만 펼쳐 보도록 변경'],
+  },
   {
     version: 'v1.9.0',
     date: '2026-12-25',
