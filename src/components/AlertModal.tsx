@@ -343,7 +343,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
         </section>
 
         <div ref={subscribeRef}>
-          <SubscribeSection subscription={subscription} digest={digest} />
+          <SubscribeSection subscription={subscription} />
         </div>
 
         <div className="border-t border-slate-100 pt-3 space-y-1 text-[11px] text-slate-500 leading-relaxed">

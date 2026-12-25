@@ -5,7 +5,7 @@
 PC·태블릿·스마트폰에서 쓸 수 있고, 홈 화면에 앱처럼 설치할 수 있습니다.
 
 - **바로 쓰기**: https://ruterzenma.github.io/pocketgo/
-- **현재 버전**: `v1.9.1` (변경 이력은 앱 상단 버전 배지 또는 [`plan.md` 7장](plan.md#7-버전-관리-및-변경-이력-version-history) 참고)
+- **현재 버전**: `v1.9.2` (변경 이력은 앱 상단 버전 배지 또는 [`plan.md` 7장](plan.md#7-버전-관리-및-변경-이력-version-history) 참고)
 
 ---
 
@@ -109,7 +109,7 @@ PC·태블릿·스마트폰에서 쓸 수 있고, 홈 화면에 앱처럼 설치
 - 앱이 바깥으로 연결하는 곳
   - 포켓몬 그림: PokeAPI 공개 이미지 저장소
   - 일정·레이드 보스: ScrapedDuck 공개 피드 ([LeekDuck.com](https://leekduck.com) 정리 자료)
-  - 알림 구독: 구독했거나 신청할 때만 Cloudflare(코드·선택 저장, 사람 확인)와 ntfy.sh(시험 알림)
+  - 알림 구독: 구독했거나 신청할 때만 Cloudflare(코드·선택 저장, 사람 확인)
   - 글자 인식 데이터: 처음 인식할 때 `tesseract.js` 한글 학습 데이터를 한 번 받습니다
   - Gemini: **키를 넣고 AI 인식을 쓸 때만** 캡처 이미지를 Google로 보냅니다
 

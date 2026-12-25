@@ -167,8 +167,24 @@ test('동시에 신청해도 150명을 넘지 않는다', async () => {
   sql('DELETE FROM subs');
 });
 
+test('시험 알림 부탁: 한 번만 가져가고, 5분 안에는 다시 못 한다', async () => {
+  const take = async (token = TOKEN) => call('POST', '/tests', { headers: { Authorization: `Bearer ${token}` } });
+  const { topic, editKey } = await signUp();
+  assert.equal((await call('POST', `/subs/${topic}/test`, { key: 'wrong' })).status, 404);
+  assert.equal((await take('wrong')).status, 401);
+  assert.deepEqual((await take()).body.subs, []);
+  assert.equal((await call('POST', `/subs/${topic}/test`, { key: editKey })).status, 200);
+  assert.deepEqual((await call('POST', `/subs/${topic}/test`, { key: editKey })).body, { error: 'test_wait' });
+  assert.deepEqual((await take()).body.subs, [{ topic, prefs: choice().prefs, starOnly: false }]);
+  assert.deepEqual((await take()).body.subs, []);
+  sql(`UPDATE subs SET test_pending = 1, test_at = ${Date.now() - 20 * 60000}`);
+  assert.deepEqual((await take()).body.subs, []);
+  sql('DELETE FROM subs');
+});
+
 test('발송기까지: 신청한 사람에게 실제로 한 통이 간다', async () => {
-  const { topic } = await signUp();
+  const { topic, editKey } = await signUp();
+  await call('POST', `/subs/${topic}/test`, { key: editKey });
   const got = [];
   const ntfy = createServer((q, r) => {
     let b = '';
@@ -179,10 +195,11 @@ test('발송기까지: 신청한 사람에게 실제로 한 통이 간다', asyn
     env: { ...process.env, DATA_DIR: join(dir, 'sender'), NTFY_SERVER: 'http://127.0.0.1:18790', ADMIN_TOPIC: topic, MAILBOX_URL: base, MAILBOX_TOKEN: TOKEN },
   });
   sender.stdout.on('data', (d) => (out += d));
-  for (let i = 0; i < 100 && !out.includes('보냄'); i++) await new Promise((r) => setTimeout(r, 200));
+  for (let i = 0; i < 100 && !out.includes('시험 알림 보냄'); i++) await new Promise((r) => setTimeout(r, 200));
   sender.kill('SIGTERM');
   ntfy.close();
-  assert.deepEqual(got.map((g) => g.topic), [topic], out);
+  assert.deepEqual(got.map((g) => g.topic), [topic, topic], out);
+  assert.match(got[1].title, /^\[시험\]/);
   assert.ok(!out.includes(topic) && !out.includes(TOKEN));
   assert.ok(readFileSync(join(dir, 'sender/state.json'), 'utf8').includes(topic));
 });

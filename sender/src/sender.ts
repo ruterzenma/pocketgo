@@ -83,6 +83,7 @@ const FEED_MAX_TRIES = 4; // 처음 1번 + 다시 3번
 const SEND_RETRY_MS = 5 * 60 * 1000;
 const FAST_COUNT = 50;
 const SLOW_GAP_MS = 6000;
+const MAX_TESTS_A_DAY = 50; // 시험 알림이 아침 알림 몫(하루 250건)을 다 쓰지 않게 한다
 const MAX_BODY_BYTES = 3800; // ntfy는 4096바이트가 넘으면 글 대신 첨부 파일로 바꾼다
 const TIMEOUT_MS = 20000;
 
@@ -105,6 +106,7 @@ export class Sender {
   private nextSendAt = 0;
   private nextNoticeAt = 0;
   private stopping = false;
+  private tests = { date: '', count: 0 };
 
   constructor(private config: SenderConfig, private deps: SenderDeps) {
     mkdirSync(config.dataDir, { recursive: true });
@@ -197,17 +199,23 @@ export class Sender {
     }
   }
 
+  private async callMailbox(method: string, path: string): Promise<unknown[]> {
+    const res = await this.deps.fetch(`${this.config.mailboxUrl}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${this.config.mailboxToken}` },
+      redirect: 'error', // 토큰이 다른 주소로 넘어가지 않게 한다
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`응답 ${res.status}`);
+    const body = (await res.json()) as { subs?: unknown } | null;
+    if (!Array.isArray(body?.subs)) throw new Error('목록 모양이 다름');
+    return body.subs;
+  }
+
   private async fetchMailbox(): Promise<boolean> {
     try {
-      const res = await this.deps.fetch(`${this.config.mailboxUrl}/export`, {
-        headers: { Authorization: `Bearer ${this.config.mailboxToken}` },
-        redirect: 'error', // 토큰이 다른 주소로 넘어가지 않게 한다
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!res.ok) throw new Error(`응답 ${res.status}`);
-      const body = (await res.json()) as { subs?: unknown } | null;
-      if (!Array.isArray(body?.subs)) throw new Error('목록 모양이 다름');
-      const file: MailboxFile = { fetchedAt: toKstString(this.deps.now()), subs: body.subs };
+      const subs = await this.callMailbox('GET', '/export');
+      const file: MailboxFile = { fetchedAt: toKstString(this.deps.now()), subs };
       this.write('mailbox.json', file);
       return true;
     } catch (e) {
@@ -411,6 +419,43 @@ export class Sender {
       break; // 인터넷 문제면 나머지도 실패하므로 쉬었다가 다시
     }
     this.deps.log(`${state.date} 보냄 ${sent}, ⭐ 없어서 쉼 ${quiet}, 끝난 사람 ${state.done.length}명`);
+  }
+
+  /** 앱에서 누른 '시험 알림 보내기'. ntfy가 웹사이트의 발송을 막아서 발송기가 대신 보낸다 */
+  async sendTests(): Promise<void> {
+    if (!this.config.mailboxUrl || this.stopping) return;
+    let subs: Subscriber[];
+    try {
+      subs = this.parseSubscribers(await this.callMailbox('POST', '/tests'));
+    } catch {
+      return; // 30초 뒤 다시 물어본다. 아침 목록이 막히면 그때 관리자에게 알린다
+    }
+    if (subs.length === 0) return;
+    const date = toKstString(this.deps.now()).slice(0, 10);
+    if (this.tests.date !== date) this.tests = { date, count: 0 };
+    let feed = this.read<FeedFile>('feed.json');
+    if (feed?.fetchedAt.slice(0, 10) !== date && (await this.fetchFeed())) feed = this.read<FeedFile>('feed.json');
+    for (const sub of subs) {
+      if (this.stopping) return;
+      if (this.tests.count >= MAX_TESTS_A_DAY) {
+        this.deps.log('오늘 시험 알림을 너무 많이 보내 쉽니다');
+        return;
+      }
+      const digest = buildDigest({
+        date,
+        raids: feed?.fetchedAt.slice(0, 10) === date ? feed.raids : [],
+        events: feed?.events ?? [],
+        prefs: sub.prefs,
+      });
+      const { title, body } = formatDigest(digest, { includeWeek: false });
+      const result = await this.publish(
+        sub.topic,
+        feed ? `[시험] ${title}` : '[시험] 포고 판독기 알림',
+        feed ? body : '알림이 잘 도착했어요! 매일 아침 8시에 만나요.'
+      );
+      this.tests.count += 1;
+      this.deps.log(`${maskTopic(sub.topic)} 시험 알림 ${result === 'ok' ? '보냄' : '실패'}`);
+    }
   }
 
   /** 사이트의 판정 규칙이 바뀌었는데 NAS가 옛것이면 관리자에게 알린다 */

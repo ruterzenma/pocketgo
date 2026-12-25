@@ -36,6 +36,7 @@ await sender.start();
 while (!stopping) {
   try {
     await sender.tick();
+    await sender.sendTests();
   } catch (e) {
     log(`오류: ${e instanceof Error ? e.message : '알 수 없음'}`);
   }

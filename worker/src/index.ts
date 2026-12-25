@@ -24,6 +24,8 @@ const MAX_BODY = 4096;
 const DAY = 24 * 60 * 60 * 1000;
 const STALE_AFTER = 90 * DAY;
 const DELETE_AFTER = 14 * DAY;
+const TEST_EVERY = 5 * 60 * 1000;
+const TEST_VALID = 10 * 60 * 1000;
 
 class HttpError extends Error {
   constructor(public status: number, public code: string) {
@@ -175,18 +177,48 @@ async function handleSub(request: Request, env: Env, topic: string, action: stri
       if (!done) throw missing();
       return json({ topic: done.topic });
     }
+    case 'TEST': {
+      const { meta } = await env.DB.prepare(
+        `UPDATE subs SET test_at = ?1, test_pending = 1
+         WHERE topic = ?2 AND edit_key_hash = ?3 AND (test_at IS NULL OR test_at <= ?4)`
+      )
+        .bind(now, topic, hash, now - TEST_EVERY)
+        .run();
+      if (meta.changes === 1) return json({ ok: true });
+      const exists = await env.DB.prepare('SELECT 1 FROM subs WHERE topic = ? AND edit_key_hash = ?').bind(topic, hash).first();
+      throw exists ? new HttpError(429, 'test_wait') : missing();
+    }
     default:
       throw new HttpError(405, 'method');
   }
 }
 
-async function exportAll(request: Request, env: Env) {
-  await limit(env.REQUEST_LIMIT, request);
-  if (request.method !== 'GET') throw new HttpError(405, 'method');
+async function checkSender(request: Request, env: Env) {
   if (!env.EXPORT_TOKEN) throw new HttpError(503, 'not_ready');
   const given = await sha256(request.headers.get('Authorization') ?? '');
   const wanted = await sha256(`Bearer ${env.EXPORT_TOKEN}`);
   if (!crypto.subtle.timingSafeEqual(given, wanted)) throw new HttpError(401, 'unauthorized');
+}
+
+/** 발송기가 시험 알림 부탁을 가져간다. 한 번 가져가면 사라져 두 번 보내지 않는다 */
+async function takeTests(request: Request, env: Env) {
+  await limit(env.REQUEST_LIMIT, request);
+  if (request.method !== 'POST') throw new HttpError(405, 'method');
+  await checkSender(request, env);
+  const { results } = await env.DB.prepare(
+    'UPDATE subs SET test_pending = 0 WHERE test_pending = 1 RETURNING topic, prefs, star_only, test_at'
+  ).all<Row & { test_at: number }>();
+  return json({
+    subs: results
+      .filter((r) => r.test_at > Date.now() - TEST_VALID) // 발송기가 꺼져 있던 동안의 옛 부탁은 버린다
+      .map((r) => ({ topic: r.topic, prefs: JSON.parse(r.prefs), starOnly: r.star_only === 1 })),
+  });
+}
+
+async function exportAll(request: Request, env: Env) {
+  await limit(env.REQUEST_LIMIT, request);
+  if (request.method !== 'GET') throw new HttpError(405, 'method');
+  await checkSender(request, env);
 
   const now = Date.now();
   const results = await env.DB.batch<Row>([
@@ -208,20 +240,21 @@ async function exportAll(request: Request, env: Env) {
 async function route(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   if (pathname === '/export') return exportAll(request, env);
+  if (pathname === '/tests') return takeTests(request, env);
   if (pathname === '/subs') {
     if (request.method !== 'POST') throw new HttpError(405, 'method');
     return signUp(request, env);
   }
-  const match = /^\/subs\/(pogo-[A-Za-z0-9]{24})(\/rotate)?$/.exec(pathname);
+  const match = /^\/subs\/(pogo-[A-Za-z0-9]{24})(?:\/(rotate|test))?$/.exec(pathname);
   if (!match) throw new HttpError(404, 'not_found');
-  const action = match[2] ? (request.method === 'POST' ? 'ROTATE' : '') : request.method;
+  const action = match[2] ? (request.method === 'POST' ? match[2].toUpperCase() : '') : request.method;
   return handleSub(request, env, match[1], action);
 }
 
 export default {
   async fetch(request, env): Promise<Response> {
     const origin = request.headers.get('Origin');
-    const isExport = new URL(request.url).pathname === '/export';
+    const isExport = ['/export', '/tests'].includes(new URL(request.url).pathname);
     const allowed = !isExport && origin !== null && env.ALLOWED_ORIGINS.split(',').includes(origin);
 
     let response: Response;

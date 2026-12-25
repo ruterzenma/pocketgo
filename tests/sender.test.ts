@@ -26,6 +26,7 @@ function setup(o: { subs?: object[]; kst?: string; ranBefore?: boolean; mailbox?
     fingerprint: 'same',
     sent: [] as { topic: string; title: string; message: string; click: string }[],
     box: { ok: true, subs: o.subs ?? [{ topic: topicOf(1) }] } as { ok: boolean; subs: unknown },
+    tests: [] as object[],
     boxCalls: 0,
     feedCalls: 0,
     slept: [] as number[],
@@ -42,6 +43,10 @@ function setup(o: { subs?: object[]; kst?: string; ranBefore?: boolean; mailbox?
             w.feedCalls++;
             if (!w.feedOk) throw new Error('끊김');
             return Response.json(url.includes('raids') ? raids : events);
+          }
+          if (url === 'https://box.test/tests') {
+            assert.equal(init!.method, 'POST');
+            return Response.json({ subs: w.tests.splice(0) });
           }
           if (url === 'https://box.test/export') {
             w.boxCalls++;
@@ -294,4 +299,22 @@ test('새벽에 켜서 받은 목록이 있어도, 아침에 실패하면 다시
   w.box.ok = true;
   w.set('2026-12-25T08:00'); await w.make().tick();
   assert.deepEqual(w.sent.map((s) => s.topic), [topicOf(2)]);
+});
+
+test('시험 알림: 부탁한 사람에게 시각과 상관없이 보내고, 하루 50건에서 멈춘다. 아침 발송에는 영향 없음', async () => {
+  const w = setup({ mailbox: true, kst: '2026-12-25T21:00' });
+  const s = w.make();
+  w.tests = [{ topic: topicOf(7), prefs: { uses: ['ultra'] } }];
+  await s.sendTests();
+  await s.sendTests();
+  assert.deepEqual(w.sent.map((x) => x.topic), [topicOf(7)]);
+  assert.match(w.sent[0].title, /^\[시험\] 12\/25.*⭐ 3$/);
+  w.tests = Array.from({ length: 60 }, (_, i) => ({ topic: topicOf(100 + i) }));
+  await s.sendTests();
+  assert.equal(w.sent.length, 50);
+  assert.ok(!w.logs.join().includes(topicOf(7)));
+  w.sent.length = 0;
+  w.set('2026-12-26T08:00');
+  await w.make().tick();
+  assert.deepEqual(w.sent.map((x) => x.topic), [topicOf(1)]);
 });

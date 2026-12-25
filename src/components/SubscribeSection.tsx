@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BellRing, Check, Copy, ExternalLink, Send } from 'lucide-react';
-import { Digest } from '../shared/digest';
-import { errorText, parseRecoveryCode, recoveryCode, sendTestAlert, Subscription } from '../utils/subscription';
+import { errorText, parseRecoveryCode, recoveryCode, Subscription } from '../utils/subscription';
 import { TurnstileBox } from './TurnstileBox';
 
 const ANDROID_APP = 'https://play.google.com/store/apps/details?id=io.heckel.ntfy';
@@ -62,10 +61,7 @@ const CopyRow: React.FC<{ label: string; value: string; secret?: boolean }> = ({
   );
 };
 
-export const SubscribeSection: React.FC<{ subscription: Subscription; digest: Digest | null }> = ({
-  subscription: s,
-  digest,
-}) => {
+export const SubscribeSection: React.FC<{ subscription: Subscription }> = ({ subscription: s }) => {
   const [phone, setPhone] = useState<Phone>(detectPhone);
   const [step, setStep] = useState<'none' | 'human' | 'restore' | 'rotate' | 'leave'>('none');
   const [code, setCode] = useState('');
@@ -264,7 +260,7 @@ export const SubscribeSection: React.FC<{ subscription: Subscription; digest: Di
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => run(() => sendTestAlert(s.sub!.topic, digest), '보냈어요! 폰을 확인해 주세요.', true)}
+                onClick={() => run(s.sendTest, '부탁했어요! 1~2분 안에 폰으로 와요.', true)}
                 className={subButton}
               >
                 <Send className="w-3.5 h-3.5" />

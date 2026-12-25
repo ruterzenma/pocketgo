@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.9.1';
+export const APP_VERSION = 'v1.9.2';
 export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
@@ -9,6 +9,12 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.9.2',
+    date: '2026-12-25',
+    title: '시험 알림 고침',
+    changes: ['시험 알림이 "연결하지 못했어요"라며 실패하던 문제 해결 (아침 알림과 같은 길로 1~2분 안에 도착)'],
+  },
   {
     version: 'v1.9.1',
     date: '2026-12-25',

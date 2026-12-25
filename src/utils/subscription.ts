@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPokemonById } from '../data';
-import { ALERT_USES, AlertPrefs, Digest, formatDigest, sanitizePrefs } from '../shared/digest';
+import { ALERT_USES, AlertPrefs, sanitizePrefs } from '../shared/digest';
 
 // 아침 알림 구독. 코드와 선택은 우체통(worker/)에, 수정 열쇠는 이 브라우저에만 둔다.
 
 const MAILBOX_URL: string = import.meta.env.VITE_MAILBOX_URL ?? 'https://pocketgo-mailbox.ruterzenma.workers.dev';
 export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? '0x4AAAAAAHAlT44FBPqKE9R2';
-const NTFY_URL: string = import.meta.env.VITE_NTFY_URL ?? 'https://ntfy.sh';
 
 const STORE_KEY = 'pogo_judge_subscription_v1';
 const SAVE_DELAY = 700;
@@ -30,6 +29,7 @@ class MailboxError extends Error {}
 
 const MESSAGES: Record<string, string> = {
   too_many: '너무 자주 눌렀어요. 1분 뒤에 다시 해 주세요.',
+  test_wait: '방금 보냈어요. 5분 뒤에 다시 보낼 수 있어요.',
   full: '지금은 자리가 다 찼어요. 나중에 다시 신청해 주세요.',
   signup_closed: '지금은 새 신청을 받지 않아요.',
   not_human: '사람 확인을 통과하지 못했어요. 다시 해 주세요.',
@@ -302,24 +302,15 @@ export function useSubscription(prefs: AlertPrefs, setPrefs: (next: AlertPrefs) 
       store(null);
     });
 
+  /** ntfy가 웹사이트의 발송을 막으므로 발송기(NAS)에 부탁한다 */
+  const sendTest = () =>
+    enqueue(async () => {
+      const now = subRef.current;
+      if (now) await callMailbox('POST', `/subs/${now.topic}/test`, { editKey: now.editKey });
+    });
+
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return { sub, starOnly, setStarOnly, sync, gone, resumed, signUp, restore, rotate, unsubscribe, retry };
+  return { sub, starOnly, setStarOnly, sync, gone, resumed, signUp, restore, rotate, unsubscribe, sendTest, retry };
 }
 
 export type Subscription = ReturnType<typeof useSubscription>;
-
-/** 브라우저가 ntfy로 바로 보내는 시험 알림 */
-export async function sendTestAlert(topic: string, digest: Digest | null) {
-  const today = digest && formatDigest(digest, { includeWeek: false });
-  const res = await request(NTFY_URL, {
-    method: 'POST',
-    body: JSON.stringify({
-      topic,
-      title: today ? `[시험] ${today.title}` : '[시험] 포고 판독기 알림',
-      message: today?.body ?? '알림이 잘 도착했어요! 매일 아침 8시에 만나요.',
-      click: `${location.origin}${location.pathname}?tab=calendar`,
-    }),
-  });
-  if (res.status === 429) throw new MailboxError('too_many');
-  if (!res.ok) throw new Error(String(res.status));
-}
