@@ -1,4 +1,4 @@
-export const APP_VERSION = 'v1.9.2';
+export const APP_VERSION = 'v1.9.3';
 export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
@@ -9,6 +9,12 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.9.3',
+    date: '2026-12-25',
+    title: '아침 알림 안전장치',
+    changes: ['새벽에 시험 알림을 보내도 아침 알림은 항상 아침에 새로 받은 자료를 쓰도록 수정'],
+  },
   {
     version: 'v1.9.2',
     date: '2026-12-25',

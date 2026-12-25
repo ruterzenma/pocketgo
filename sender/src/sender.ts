@@ -181,7 +181,7 @@ export class Sender {
     return res.json();
   }
 
-  private async fetchFeed(): Promise<boolean> {
+  private async fetchFeed(file = 'feed.json'): Promise<boolean> {
     try {
       const [raids, events] = await Promise.all([
         this.getJson(`${this.config.feedBase}/raids.min.json`),
@@ -191,7 +191,7 @@ export class Sender {
         throw new Error('자료 모양이 다름');
       }
       const feed: FeedFile = { fetchedAt: toKstString(this.deps.now()), raids, events };
-      this.write('feed.json', feed);
+      this.write(file, feed);
       return true;
     } catch (e) {
       this.deps.log(`자료 받기 실패: ${e instanceof Error ? e.message : '알 수 없음'}`);
@@ -433,8 +433,13 @@ export class Sender {
     if (subs.length === 0) return;
     const date = toKstString(this.deps.now()).slice(0, 10);
     if (this.tests.date !== date) this.tests = { date, count: 0 };
+    // 새벽에 받은 자료가 아침 자료로 쓰이지 않게 다른 파일에 둔다
+    const isToday = (f: FeedFile | null) => f?.fetchedAt.slice(0, 10) === date;
     let feed = this.read<FeedFile>('feed.json');
-    if (feed?.fetchedAt.slice(0, 10) !== date && (await this.fetchFeed())) feed = this.read<FeedFile>('feed.json');
+    if (!isToday(feed)) {
+      const testFeed = () => this.read<FeedFile>('test-feed.json');
+      if (isToday(testFeed()) || (await this.fetchFeed('test-feed.json'))) feed = testFeed();
+    }
     for (const sub of subs) {
       if (this.stopping) return;
       if (this.tests.count >= MAX_TESTS_A_DAY) {
@@ -455,6 +460,8 @@ export class Sender {
       );
       this.tests.count += 1;
       this.deps.log(`${maskTopic(sub.topic)} 시험 알림 ${result === 'ok' ? '보냄' : '실패'}`);
+      if (result === 'stop') this.tests.count = MAX_TESTS_A_DAY; // ntfy 하루 한도를 넘으면 오늘은 그만
+      if (result === 'stop' || result === 'retry') return; // 나머지도 실패하므로 멈춘다. 앱에서 다시 누르면 된다
     }
   }
 

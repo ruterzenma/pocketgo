@@ -318,3 +318,43 @@ test('시험 알림: 부탁한 사람에게 시각과 상관없이 보내고, �
   await w.make().tick();
   assert.deepEqual(w.sent.map((x) => x.topic), [topicOf(1)]);
 });
+
+test('새벽 시험 알림의 자료를 아침 자료로 쓰지 않는다', async () => {
+  const w = setup({ mailbox: true, kst: '2026-12-25T01:00' });
+  const s = w.make();
+  w.tests = [{ topic: topicOf(7) }];
+  await s.sendTests();
+  assert.equal(w.sent.length, 1);
+  w.tests = [{ topic: topicOf(7) }];
+  await s.sendTests();
+  assert.equal(w.feedCalls, 2); // 같은 날은 다시 받지 않는다
+  w.sent.length = 0;
+  w.feedOk = false;
+  w.set('2026-12-25T07:50');
+  await s.tick();
+  w.set('2026-12-25T08:00');
+  await s.tick();
+  assert.equal(w.sent.length, 0); // 옛 자료로 보내지 않고 다시 받아 본다
+  w.feedOk = true;
+  w.set('2026-12-25T08:10');
+  await s.tick();
+  assert.deepEqual(w.sent.map((x) => x.topic), [topicOf(1)]);
+});
+
+test('시험 알림: ntfy 하루 한도를 넘거나 인터넷이 끊기면 나머지를 보내지 않는다', async () => {
+  const w = setup({ mailbox: true });
+  const s = w.make();
+  let calls = 0;
+  const ask = async (res: () => Response) => {
+    calls = 0;
+    w.ntfy = () => { calls++; return res(); };
+    w.tests = [{ topic: topicOf(7) }, { topic: topicOf(8) }];
+    await s.sendTests();
+    return calls;
+  };
+  assert.equal(await ask(() => new Response('{}', { status: 500 })), 1);
+  assert.equal(await ask(() => Response.json({ code: 42908 }, { status: 429 })), 1);
+  assert.equal(await ask(() => new Response('{}')), 0);
+  w.set('2026-12-26T08:00');
+  assert.equal(await ask(() => new Response('{}')), 2);
+});
