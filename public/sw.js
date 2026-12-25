@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pogo-judge-cache-v1.7.2';
+const CACHE_NAME = 'pogo-judge-cache-v1.8.0';
 const CORE_ASSETS = [
   './',
   './index.html',

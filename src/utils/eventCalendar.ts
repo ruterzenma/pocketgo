@@ -458,7 +458,7 @@ function collectExtraPokemonNames(extra?: ScrapedExtraData): string {
 }
 
 // 스포트라이트 아워 보너스 영문 → 한글
-function translateSpotlightBonus(bonus?: string): string {
+export function translateSpotlightBonus(bonus?: string): string {
   if (!bonus) return '';
   const b = bonus.toLowerCase();
   const what = /transfer/.test(b)
@@ -478,7 +478,7 @@ function translateSpotlightBonus(bonus?: string): string {
 }
 
 // 자주 나오는 이벤트 이름의 주제 낱말 → 한글 제목 (모르면 빈 문자열)
-function translateEventTheme(rawName: string): string {
+export function translateEventTheme(rawName: string): string {
   const rules: [RegExp, string][] = [
     [/lunar new year/i, '🧧 설날 이벤트'],
     [/new year/i, '🎆 새해 이벤트'],

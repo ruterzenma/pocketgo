@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Bell,
   BookmarkPlus,
   BookOpen,
   CalendarDays,
@@ -25,6 +26,8 @@ import { EventCalendarTab } from './components/EventCalendarTab';
 import { AiSettingsModal, GuideModal, VersionModal } from './components/SettingsAndGuideModal';
 import { PwaInstallModal, usePwaInstall } from './components/PwaInstallModal';
 import { TypeChartModal, TypeTickerBar } from './components/TypeWeaknessUI';
+import { AlertModal } from './components/AlertModal';
+import { useAlertPrefs, useTodayDigest } from './utils/pogoFeed';
 import { APP_RELEASE_DATE, APP_VERSION } from './version';
 
 const STORAGE_HISTORY_KEY = 'pogo_judge_history_v1';
@@ -33,7 +36,10 @@ const STORAGE_GEMINI_KEY = 'pogo_judge_gemini_key';
 export const App: React.FC = () => {
   const defaultSpecies = getPokemonById('dratini') || POKEMON_LIST[0];
 
-  const [activeTab, setActiveTab] = useState<'judge' | 'raidBoss' | 'calendar' | 'meta'>('judge');
+  const [activeTab, setActiveTab] = useState<'judge' | 'raidBoss' | 'calendar' | 'meta'>(() =>
+    // 알림을 누르면 ?tab=calendar 주소로 달력이 바로 열린다
+    new URLSearchParams(window.location.search).get('tab') === 'calendar' ? 'calendar' : 'judge'
+  );
   const [selectedSpecies, setSelectedSpecies] = useState<PokemonSpecies>(defaultSpecies);
   const [overrideTargetId, setOverrideTargetId] = useState<string | null>(null);
   const [iv, setIv] = useState<IVSpread>({ atk: 15, def: 14, sta: 15 });
@@ -58,6 +64,12 @@ export const App: React.FC = () => {
     }
   });
 
+  const [alertOpen, setAlertOpen] = useState(false);
+  const [alertPrefs, setAlertPrefs] = useAlertPrefs();
+  const { digest, status: feedStatus, reload: reloadFeed } = useTodayDigest(
+    alertPrefs,
+    alertOpen || activeTab === 'calendar'
+  );
   const [guideOpen, setGuideOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
@@ -141,6 +153,16 @@ export const App: React.FC = () => {
       ),
     [selectedSpecies, familyMembers, iv, isShadow, parsedCp, overrideTarget, maxForm]
   );
+
+  const openInJudge = (sp: PokemonSpecies, mode: MaxFormState) => {
+    setSelectedSpecies(sp);
+    setOverrideTargetId(null);
+    setMaxForm(mode);
+    setInputCp(''); // 앞에서 보던 포켓몬의 CP로 레벨을 잘못 계산하지 않게 비운다
+    setIv({ atk: 15, def: 14, sta: 15 });
+    setActiveTab('judge');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleBookmarkCurrent = () => {
     const entry: HistoryEntry = {
@@ -247,6 +269,15 @@ export const App: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setAlertOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold whitespace-nowrap shrink-0 transition cursor-pointer shadow-xs"
+            >
+              <Bell className="w-3.5 h-3.5 shrink-0" />
+              <span>알림</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 setTypeChartInitial(report.targetSpecies.types);
                 setTypeChartOpen(true);
@@ -312,14 +343,9 @@ export const App: React.FC = () => {
           />
         ) : activeTab === 'calendar' ? (
           <EventCalendarTab
-            onOpenPokemonInJudge={(sp, mode) => {
-              setSelectedSpecies(sp);
-              setOverrideTargetId(null);
-              setMaxForm(mode);
-              setIv({ atk: 15, def: 14, sta: 15 });
-              setActiveTab('judge');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            digest={digest}
+            onOpenAlerts={() => setAlertOpen(true)}
+            onOpenPokemonInJudge={openInJudge}
           />
         ) : activeTab === 'meta' ? (
           <MetaExplorer
@@ -470,6 +496,19 @@ export const App: React.FC = () => {
       </footer>
 
       {/* Modals */}
+      <AlertModal
+        open={alertOpen}
+        prefs={alertPrefs}
+        onPrefsChange={setAlertPrefs}
+        digest={digest}
+        status={feedStatus}
+        onReload={reloadFeed}
+        onOpenPokemon={(sp, mode) => {
+          setAlertOpen(false);
+          openInJudge(sp, mode);
+        }}
+        onClose={() => setAlertOpen(false)}
+      />
       <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       <AiSettingsModal
         open={aiModalOpen}

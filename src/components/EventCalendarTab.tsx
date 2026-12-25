@@ -24,15 +24,23 @@ import {
   PogoEventCategory,
   saveCustomEvents,
 } from '../utils/eventCalendar';
+import { Digest } from '../shared/digest';
+import { StarRow } from './AlertModal';
 import { PokemonAvatar } from './PokemonAvatar';
 
 interface EventCalendarTabProps {
+  digest: Digest | null;
+  onOpenAlerts: () => void;
   onOpenPokemonInJudge: (species: PokemonSpecies, mode: MaxFormState) => void;
 }
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-export const EventCalendarTab: React.FC<EventCalendarTabProps> = ({ onOpenPokemonInJudge }) => {
+export const EventCalendarTab: React.FC<EventCalendarTabProps> = ({
+  digest,
+  onOpenAlerts,
+  onOpenPokemonInJudge,
+}) => {
   const today = useMemo(() => new Date(), []);
   const todayYmd = useMemo(() => formatYmd(today), [today]);
 
@@ -363,9 +371,9 @@ export const EventCalendarTab: React.FC<EventCalendarTabProps> = ({ onOpenPokemo
                       : 'bg-white border-slate-200/70 hover:border-indigo-300 hover:bg-slate-50/60'
                   }`}
                 >
-                  <div className="flex items-center justify-between w-full">
+                  <div className="flex flex-wrap items-center justify-between w-full">
                     <span
-                      className={`text-xs font-black w-6 h-6 rounded-full flex items-center justify-center ${
+                      className={`text-xs font-black w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${
                         isToday
                           ? 'bg-indigo-600 text-white'
                           : cell.dow === 0
@@ -377,6 +385,11 @@ export const EventCalendarTab: React.FC<EventCalendarTabProps> = ({ onOpenPokemo
                     >
                       {cell.dayNum}
                     </span>
+                    {digest?.date === cell.ymd && digest.today.stars.length > 0 && (
+                      <span className="text-[10px] font-black text-amber-700">
+                        ⭐{digest.today.stars.length}
+                      </span>
+                    )}
                     {dayEvents.length > 3 && (
                       <span className="text-[10px] font-bold text-slate-400">
                         +{dayEvents.length - 3}
@@ -468,6 +481,29 @@ export const EventCalendarTab: React.FC<EventCalendarTabProps> = ({ onOpenPokemo
                 </button>
               </div>
             </form>
+          )}
+
+          {/* 오늘 나오는 관심 포켓몬 */}
+          {digest?.date === selectedDate && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-amber-800">
+                  오늘 나오는 관심 포켓몬 {digest.today.stars.length}마리
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenAlerts}
+                  className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
+                >
+                  고르기
+                </button>
+              </div>
+              <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                {digest.today.stars.map((a) => (
+                  <StarRow key={a.key} item={a} onOpen={onOpenPokemonInJudge} />
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Event Cards on Selected Date */}

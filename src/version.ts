@@ -1,5 +1,5 @@
-export const APP_VERSION = 'v1.7.2';
-export const APP_RELEASE_DATE = '2026-12-06';
+export const APP_VERSION = 'v1.8.0';
+export const APP_RELEASE_DATE = '2026-12-25';
 
 export interface VersionLog {
   version: string;
@@ -9,6 +9,17 @@ export interface VersionLog {
 }
 
 export const VERSION_HISTORY: VersionLog[] = [
+  {
+    version: 'v1.8.0',
+    date: '2026-12-25',
+    title: '오늘의 포켓몬 알림 (앱 안에서 보기)',
+    changes: [
+      '상단 [알림] 메뉴 추가: 레이드·슈퍼·하이퍼·마스터리그·맥스배틀 중 쓸 곳을 고르면 오늘과 앞으로 7일 동안 나오는 포켓몬을 ⭐로 강조',
+      '꼭 잡고 싶은 포켓몬을 30마리까지 찜하기 (진화 전 모습이 나와도 표시)',
+      '일정 달력의 오늘 칸과 오늘 일정에 ⭐ 관심 포켓몬 표시',
+      '폰으로 보내 주는 아침 알림은 준비 중',
+    ],
+  },
   {
     version: 'v1.7.2',
     date: '2026-12-06',

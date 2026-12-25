@@ -1,12 +1,13 @@
 {
   "name": "pogo-judge",
   "private": true,
-  "version": "1.7.2",
+  "version": "1.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "esbuild tests/digest.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/digest.test.mjs --log-level=warning && node node_modules/.tmp/digest.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
